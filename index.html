@@ -210,11 +210,11 @@ for(const s of[1,-1])for(let k=0;k<2;k++){const x=s*(.086+k*.012),z=.014-k*.028;
 for(let k=0;k<10;k++){const a=TAU*k/10,s=Math.sin(a),c=Math.cos(a),pts=[];for(let j=0;j<4;j++)pts.push([s*(.146+j*.040),1.0-j*.17,c*(.116+j*.038)]);
  SKIRT.push(addChain('skirt'+k+'_','hips',pts,.13,8,.03));}
 // wide kimono sleeves, hung from the shoulder
-for(const[s,x]of[['L',1],['R',-1]])for(const z of[.062,-.062]){SLEEVE.push(addChain('slv'+s+(z>0?'f':'b'),'arm'+s,[[.136*x,1.470,z],[.150*x,1.190,z*1.25],[.162*x,.910,z*1.42],[.168*x,.720,z*1.5]],.16,7,.02));}
+for(const[s,x]of[['L',1],['R',-1]])for(const z of[.062,-.062]){SLEEVE.push(addChain('slv'+s+(z>0?'f':'b'),'arm'+s,[[.136*x,1.470,z],[.150*x,1.190,z*1.25],[.162*x,.900,z*1.42],[.168*x,.665,z*1.5]],.16,7,.02));}
 
-for(const[L,k,d]of[[PONY,10,7],[BANG,120,18],[SIDE,90,15],[SKIRT,16,7],[SLEEVE,15,6]])for(const c of L){c.stiff=k;c.damp=d}
+for(const[L,k,d]of[[PONY,10,7],[BANG,120,18],[SIDE,90,15],[SKIRT,16,7],[SLEEVE,3,4.5]])for(const c of L){c.stiff=k;c.damp=d}
 PONY[1].rad=.046;
-const C={skin:hex(0xf3dccb),skin2:hex(0xc4a29c),skin3:hex(0x8a6a63),hair:hex(0x151219),hair2:hex(0x272231),kim:hex(0x24222d),kim2:hex(0x1b1922),kim3:hex(0x33303d),sash:hex(0xd6cab0),cord:hex(0x2a2028),crest:hex(0xefe8d8),eye:hex(0x7fe0c4),eyeD:hex(0x123029),lash:hex(0x0b0910),steel:hex(0xdce8f0),steelD:hex(0x7c8c97),wood:hex(0x231a1a),tabi:hex(0xc6bdae),tabiD:hex(0x2b2833),sandal:hex(0x6a5637),soleTop:hex(0x1e1a16),straw:hex(0x9a8154),band:hex(0xdad4c6),gold:hex(0xc9a86a),hak:hex(0x1b1922),belt:hex(0xd6cab0)};
+const C={skin:hex(0xf3dccb),skin2:hex(0xc4a29c),skin3:hex(0x8a6a63),hair:hex(0x151219),hair2:hex(0x272231),kim:hex(0x24222d),kim2:hex(0x1b1922),kim3:hex(0x33303d),sash:hex(0xd6cab0),cord:hex(0x2a2028),crest:hex(0xefe8d8),eye:hex(0x7fe0c4),eyeD:hex(0x123029),lash:hex(0x0b0910),steel:hex(0xdce8f0),steelD:hex(0x7c8c97),wood:hex(0x231a1a),tabi:hex(0xc6bdae),tabiD:hex(0x2b2833),sandal:hex(0x6a5637),soleTop:hex(0x1e1a16),straw:hex(0x9a8154),band:hex(0x7a7365),gold:hex(0xc9a86a),hak:hex(0x1b1922),belt:hex(0xd6cab0)};
 // a flat band that follows a path across a surface
 function ribbon(g,pts,nrms,widths,col,bones){const N=pts.length,vs=[];
  for(let i=0;i<N;i++){const p=pts[i],n=nrms[i],t=i===0?vsub(pts[1],pts[0]):i===N-1?vsub(pts[N-1],pts[N-2]):vsub(pts[i+1],pts[i-1]);
@@ -264,7 +264,7 @@ function buildHero(){const g=new Geo(),B=n=>BI[n];
   g.mat=4;g.bone(B(A),B('clav'+s),.3);
   g.loft([ring(.132*x,1.472,0,.052,.058,'clav'+s,A,.4),ring(.144*x,1.38,0,.056,.062,A),ring(.152*x,1.25,0,.050,.056,A,E,.55),ring(.158*x,1.16,0,.042,.048,E)],12,C.kim);
   g.mat=3;g.bone(B(E),B(A),.4);
-  g.loft([ring(.160*x,1.17,0,.031,.033,E),ring(.168*x,1.05,0,.028,.030,E),ring(.176*x,.955,0,.023,.025,E,H,.5)],10,C.skin);
+  g.loft([ring(.160*x,1.17,0,.031,.033,E),ring(.168*x,1.05,0,.028,.030,E),ring(.176*x,.955,0,.023,.025,E,H,.5)],10,C.band);
   g.bone(B(H));g.ball(.180*x,.895,.004,.023,.050,.032,C.skin,10,5);
   if(x<0){g.mat=4;g.bone(B(E));for(let k=0;k<8;k++){const t=k/8,y=1.148-t*.180,cx=.160*x+t*.016,r=.036-t*.010;
     g.loft([ring(cx,y,0,r,r,E),ring(cx,y-.027,0,r,r,E)],10,C.band,false)}}
@@ -305,7 +305,7 @@ function buildHero(){const g=new Geo(),B=n=>BI[n];
  crest(.870,.205,.172,-.55,.056,SKIRT[9].ids[1]);
  crest(.800,.210,.176,2.2,.046,SKIRT[3].ids[1]);
  // ---------- sleeves
- for(const c of SLEEVE){g.mat=4;const W=[[.052,.046],[.072,.060],[.076,.062],[.066,.056]],R2=[];
+ for(const c of SLEEVE){g.mat=4;const W=[[.052,.046],[.072,.060],[.078,.064],[.074,.062]],R2=[];
   for(let j=0;j<4;j++)R2.push({c:c.pts[j],rx:W[j][0],rz:W[j][1],b:[c.ids[Math.min(j,2)],0,0]});
   g.loft(R2,12,C.kim,false);
   const e=c.pts[3],b2=c.ids[2];g.bone(b2);g.loft([{c:[e[0],e[1]+.004,e[2]],rx:.066,rz:.054,b:[b2,0,0]},{c:[e[0],e[1]+.012,e[2]],rx:.050,rz:.040,b:[b2,0,0]}],12,C.kim2,false);}
@@ -410,12 +410,18 @@ function animateHero(h,dt,time){
    E_('shin'+f.n,kn*w,0,0);
    E_('foot'+f.n,(-(th+kn)+f.pt)*w,0,0);
    if(f.st)hipOff[0]+=f.sx*.020*w;}
-  E_('hips',0,.115*s*w,.055*c*w);E_('spine',lerp(.06,.22,run)*w,-.15*s*w,-.02*c*w);
-  E_('chest',.06*run*w,-.20*s*w,0);E_('head',-.16*run*w,.14*s*w,0);
+  // foot-plant impulse: hair, sleeves and skirt kick when a stance foot lands
+  for(const[n,sx,off]of legs){const now=ft.find(f=>f.n===n).st,key='_pl'+n;
+   if(now&&h[key]===false){const mag=Math.min(1.0,.16+sp*.10),fx=Math.sin(h.yaw),fz=Math.cos(h.yaw);
+    for(const[L,fac]of[[PONY,1],[SKIRT,.5],[SLEEVE,.26]])for(const c of L){if(c.follow||!c.v)continue;
+     for(let i=1;i<c.x.length;i++){const k=i/(c.x.length-1);c.v[i][1]-=mag*fac*(.22+k*.78);c.v[i][0]-=fx*mag*fac*.16*k;c.v[i][2]-=fz*mag*fac*.16*k}}}
+   h[key]=now;}
+  E_('hips',0,.100*s*w,.055*c*w);E_('spine',lerp(.06,.22,run)*w,-.10*s*w,-.02*c*w);
+  E_('chest',.06*run*w,-.13*s*w,0);E_('head',-.16*run*w,.14*s*w,0);
   // arms: counter-swing, trailing back at a run
   const sw=s*w;
-  E_('armL',(sw*.62*(1-run)+(.62+sw*.26)*run)*w,0,.10*run*w);E_('foreL',(-.22*(1-run)-.42*run)*w,0,0);
-  E_('armR',(-sw*.40*(1-run)+(.70-sw*.18)*run)*w,0,-.13*run*w);E_('foreR',(-.10-.22*run)*w,0,0);E_('handR',(.30+.30*run)*w,0,0);}
+  E_('armL',(sw*.62*(1-run)+(.34+sw*.22)*run)*w,0,.10*run*w);E_('foreL',(-.22*(1-run)-.42*run)*w,0,0);
+  E_('armR',(-sw*.40*(1-run)+(.30-sw*.16)*run)*w,0,-.13*run*w);E_('foreR',(-.10-.22*run)*w,0,0);E_('handR',(.30+.30*run)*w,0,0);}
  E_('spine',h.accLean*.5,0,h.turnLean*.5);E_('hips',h.accLean*.3,0,h.turnLean*.5);
  let dodgeSpin=0;
  if(h.atk){const a=ATK[h.atk.i],t=h.atk.t/a.dur,o=samplePose(a.k,t,{}),base={};
