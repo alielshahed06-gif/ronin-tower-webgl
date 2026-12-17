@@ -86,7 +86,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=6;
+const BUILD=7;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -384,7 +384,25 @@ const ATK=[
   [.72,{spine:[.25,-.6,0],chest:[.1,-.7,0],armR:[-1.0,-1.5,0],foreR:[-.3,0,0],handR:[1.45,-.5,0],armL:[.5,0,.7]}],[1,{}]]},
  {dur:.78,hit:[.40,.60],k:[[0,{}],[.38,{spine:[-.25,-.15,0],chest:[-.3,0,0],armR:[-2.85,.1,.15],foreR:[-.85,0,0],handR:[.85,0,0],armL:[-2.6,-.25,-.35],foreL:[-1.1,0,0]}],
   [.58,{spine:[.6,.1,0],chest:[.32,.05,0],armR:[-.75,.15,.1],foreR:[-.15,0,0],handR:[1.55,0,0],armL:[-.75,-.45,-.2],foreL:[-.55,0,0]}],
-  [.78,{spine:[.65,.1,0],chest:[.35,.05,0],armR:[-.35,.15,.1],foreR:[-.1,0,0],handR:[1.5,0,0],armL:[-.4,-.3,0],foreL:[-.5,0,0]}],[1,{}]]}];
+  [.78,{spine:[.65,.1,0],chest:[.35,.05,0],armR:[-.35,.15,.1],foreR:[-.1,0,0],handR:[1.5,0,0],armL:[-.4,-.3,0],foreL:[-.5,0,0]}],
+  [1,{}]]},
+ // skill swings: each family gets its own arc
+ {dur:.66,hit:[.30,.58],k:[[0,{}],[.30,{spine:[.05,-.70,0],chest:[.05,-.75,0],armR:[-1.40,-1.50,0],foreR:[-.60,0,0],handR:[1.55,-.30,0],armL:[-.40,.40,.40],foreL:[-1.00,0,0]}],
+  [.55,{spine:[.15,.60,0],chest:[.10,.70,0],armR:[-1.40,1.00,0],foreR:[-.15,0,0],handR:[1.50,.40,0],armL:[.50,0,.70],foreL:[-.60,0,0]}],
+  [.80,{spine:[.10,.30,0],chest:[.06,.35,0],armR:[-.90,.50,0],foreR:[-.40,0,0]}],[1,{}]]},
+ {dur:.82,hit:[.25,.70],k:[[0,{}],[.20,{spine:[0,-.50,0],chest:[0,-.40,0],armR:[-1.30,-1.20,0],armL:[-1.30,1.20,0]}],
+  [.65,{spine:[0,5.00,0],chest:[0,1.60,0],armR:[-1.45,0,0],armL:[-1.45,0,0],foreR:[-.20,0,0],foreL:[-.20,0,0]}],
+  [.85,{spine:[.10,6.28,0],chest:[0,.40,0],armR:[-.70,0,0],armL:[-.70,0,0]}],[1,{spine:[0,6.28,0]}]]},
+ {dur:.52,hit:[.30,.52],k:[[0,{}],[.22,{spine:[-.15,0,0],chest:[-.10,0,0],armR:[-2.40,.20,0],foreR:[-.90,0,0],handR:[.80,0,0],thighR:[-.50,0,0],shinR:[.50,0,0]}],
+  [.50,{spine:[.45,0,0],chest:[.20,0,0],armR:[-1.50,.10,0],foreR:[-.05,0,0],handR:[1.55,0,0],thighR:[-.90,0,0],shinR:[1.00,0,0],thighL:[.50,0,0],shinL:[.20,0,0]}],
+  [.80,{spine:[.20,0,0],chest:[.10,0,0],armR:[-.80,.10,0],foreR:[-.30,0,0]}],[1,{}]]},
+ {dur:.85,hit:[.50,.50],k:[[0,{}],[.35,{spine:[.18,0,0],chest:[.10,0,0],head:[.25,0,0],armR:[-1.10,-.70,0],foreR:[-1.60,0,0],armL:[-1.10,.70,0],foreL:[-1.60,0,0]}],
+  [.75,{spine:[.22,0,0],chest:[.12,0,0],head:[.30,0,0],armR:[-1.20,-.75,0],foreR:[-1.70,0,0],armL:[-1.20,.75,0],foreL:[-1.70,0,0]}],[1,{}]]},
+ {dur:.60,hit:[.25,.55],k:[[0,{}],[.25,{spine:[-.10,.35,0],chest:[-.05,.30,0],armR:[-2.60,-.20,0],foreR:[-.20,0,0],handR:[.70,0,0],armL:[-.30,0,.40]}],
+  [.55,{spine:[.10,-.20,0],chest:[.05,-.15,0],armR:[-2.20,.10,0],foreR:[-.10,0,0],handR:[.60,0,0]}],[1,{}]]},
+ {dur:.75,hit:[.30,.60],k:[[0,{}],[.35,{spine:[-.20,0,0],chest:[-.15,0,0],head:[-.20,0,0],armR:[-1.20,0,-.90],armL:[-1.20,0,.90],foreR:[-.50,0,0],foreL:[-.50,0,0]}],
+  [.80,{spine:[-.25,0,0],chest:[-.18,0,0],head:[-.25,0,0],armR:[-1.35,0,-1.05],armL:[-1.35,0,1.05]}],[1,{}]]}];
+const ATKF={wave:3,nova:4,dash:5,heal:6,chain:7,buff:8,rain:3};
 function samplePose(k,t,out){let i=0;while(i<k.length-2&&t>k[i+1][0])i++;const a=k[i],b=k[i+1],u=smooth((t-a[0])/(b[0]-a[0]));
  for(const key of new Set([...Object.keys(a[1]),...Object.keys(b[1])]))out[key]={from:a[1][key],to:b[1][key],u};return out}
 function animateHero(h,dt,time){
@@ -722,7 +740,7 @@ function moveInput(){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowD
 function useSkill(i){if(paused||hero.dead||cds[i]>0)return;const k=SK[S.slots[i]];if(!k)return;
  const P_=stats().pow,dmg=P_*k.mult,yaw=hero.yaw,dx=Math.sin(yaw),dz=Math.cos(yaw),live=foes.filter(f=>!f.dying),x=hero.x,z=hero.z,c=k.color;
  const near=(r,cx=x,cz=z)=>live.filter(f=>Math.hypot(f.x-cx,f.z-cz)-f.rad<r);
- cds[i]=k.cd*(1-stats().cd);if(!hero.atk&&k.mult)hero.atk={i:k.fam=='nova'?1:2,t:.18,yaw,hit:null,trail:[]};
+ cds[i]=k.cd*(1-stats().cd);if(!hero.atk)hero.atk={i:(ATKF[k.fam]??2),t:.18,yaw,hit:null,trail:[]};
  switch(k.fam){
  case'wave':shots.push({x:x+dx,y:hero.y+1.1,z:z+dz,vx:dx*19,vz:dz*19,l:1.4,dmg,mine:1,hit:new Set(),yaw,c});break;
  case'nova':fx.push({k:'ring',x,z,r:6,t:0,d:.6,c});near(6).forEach(f=>hitFoe(f,dmg));break;
@@ -801,7 +819,7 @@ function updateHero(dt){const h=hero,st=stats();
   if(a.hit&&u>=D.hit[0]&&u-dt/D.dur<=D.hit[1]){const half=a.i==2?.75:1.25;
    for(const f of foes){if(f.dying||a.hit.has(f))continue;const dx=f.x-h.x,dz=f.z-h.z,d=Math.hypot(dx,dz);
     if(d-f.rad<2.15&&(d<f.rad+.5||Math.abs(wrapA(Math.atan2(dx,dz)-a.yaw))<half)){a.hit.add(f);hitFoe(f,st.pow)}}}
-  if(a.t>=D.dur*(h.queued?.78:1)){if(h.queued){let y=h.yaw;const[ix,iz]=moveInput();if(Math.hypot(ix,iz)>.3)y=Math.atan2(ix,iz);h.atk={i:(a.i+1)%3,t:0,yaw:y,hit:new Set(),trail:[]};h.queued=false}else h.atk=null}}
+  if(a.t>=D.dur*(h.queued?.78:1)){if(h.queued){let y=h.yaw;const[ix,iz]=moveInput();if(Math.hypot(ix,iz)>.3)y=Math.atan2(ix,iz);h.atk={i:(a.i<3?(a.i+1)%3:0),t:0,yaw:y,hit:new Set(),trail:[]};h.queued=false}else h.atk=null}}
  if(h.dead)h.deadT+=dt;
  for(let i=relicObjs.length-1;i>=0;i--){const o=relicObjs[i];if(!h.dead&&Math.hypot(h.x-o.r.x,h.z-o.r.z)<1.6){S.relics[o.r.n]=1;relicObjs.splice(i,1);o.m.free();
   burst(o.r.x,h.y+1,o.r.z,[1,.85,.3],70,5);if(o.r.r.skill)gainSkill(o.r.r.skill);if(o.r.r.hp)h.hp=stats().hp;toast('لقيت أثر: '+o.r.n+' · '+o.r.d);save()}}}
