@@ -191,10 +191,15 @@ function addChain(name,parent,pts,stiff,grav,rad){const ids=[];let par=parent;fo
  const c={ids,par:BI[parent],pts,stiff,grav,rad,x:pts.map(p=>p.slice()),o:pts.map(p=>p.slice())};CH.push(c);return c}
 const PONY=[],BANG=[],SKIRT=[],SLEEVE=[],SIDE=[];
 // high ponytail: tied near the crown, falling past the shoulders
-for(let k=0;k<7;k++){const a=(k-3)/3,pts=[],sx=a*.030,sz=-Math.abs(a)*.014;
- const path=[[sx*.4,1.842,-.052],[sx*.8,1.858,-.120],[sx,1.818,-.198],[sx,1.728,-.252],[sx,1.614,-.282],[sx,1.478,-.292],[sx,1.336,-.278],[sx,1.194,-.250]];
- PONY.push(addChain('pony'+k+'_','head',path.map(p=>[p[0],p[1],p[2]+sz]),.10,7,.025));}
-PONY.forEach((c,k)=>{if(k!=3)c.follow=PONY[3]});
+// high ponytail: four strands of different length, hanging close to the back of the head
+for(let k=0;k<4;k++){
+ const ox=[-.026,.016,.030,-.008][k],oz=[.008,-.006,.010,-.010][k],endY=[1.08,1.24,1.15,1.02][k],sw=[.010,-.013,.015,-.007][k],path=[];
+ for(let j=0;j<7;j++){const t=j/6,y=lerp(1.844,endY,Math.pow(t,.94));
+  const z=lerp(-.050,-.150,Math.pow(t,.62))+Math.sin(t*2.2+k*.7)*.010+sw*t*t;
+  const x=ox*(1+t*.5)+Math.sin(t*2.6+k*1.9)*.007;
+  path.push([x,y,z+oz]);}
+ PONY.push(addChain('pony'+k+'_','head',path,.10,7,.020));}
+PONY.forEach((c,k)=>{if(k!=1)c.follow=PONY[1]});
 // loose bangs across the forehead, uneven on purpose
 for(let k=0;k<9;k++){const a=(k-4)*.255+(k%2?.05:-.03),s=Math.sin(a),c=Math.cos(a),l=[.058,.094,.072,.055,.088,.108,.064,.082,.070][k];
  BANG.push(addChain('bang'+k+'_','head',[[s*.086,1.824,c*.090],[s*.100,1.824-l*.52,c*.104],[s*(.104+(k%3)*.006),1.824-l,c*.110]],.42,0,.006));}
@@ -208,7 +213,7 @@ for(let k=0;k<10;k++){const a=TAU*k/10,s=Math.sin(a),c=Math.cos(a),pts=[];for(le
 for(const[s,x]of[['L',1],['R',-1]])for(const z of[.062,-.062]){SLEEVE.push(addChain('slv'+s+(z>0?'f':'b'),'arm'+s,[[.136*x,1.470,z],[.150*x,1.190,z*1.25],[.162*x,.910,z*1.42],[.168*x,.720,z*1.5]],.16,7,.02));}
 
 for(const[L,k,d]of[[PONY,10,7],[BANG,120,18],[SIDE,90,15],[SKIRT,16,7],[SLEEVE,15,6]])for(const c of L){c.stiff=k;c.damp=d}
-PONY[3].rad=.055;
+PONY[1].rad=.046;
 const C={skin:hex(0xf3dccb),skin2:hex(0xc4a29c),skin3:hex(0x8a6a63),hair:hex(0x151219),hair2:hex(0x272231),kim:hex(0x24222d),kim2:hex(0x1b1922),kim3:hex(0x33303d),sash:hex(0xd6cab0),cord:hex(0x2a2028),crest:hex(0xefe8d8),eye:hex(0x7fe0c4),eyeD:hex(0x123029),lash:hex(0x0b0910),steel:hex(0xdce8f0),steelD:hex(0x7c8c97),wood:hex(0x231a1a),tabi:hex(0xc6bdae),tabiD:hex(0x2b2833),sandal:hex(0x6a5637),soleTop:hex(0x1e1a16),straw:hex(0x9a8154),band:hex(0xdad4c6),gold:hex(0xc9a86a),hak:hex(0x1b1922),belt:hex(0xd6cab0)};
 // a flat band that follows a path across a surface
 function ribbon(g,pts,nrms,widths,col,bones){const N=pts.length,vs=[];
@@ -340,8 +345,8 @@ function buildHero(){const g=new Geo(),B=n=>BI[n];
   g.loft([{c:P[0],rx:w*.7,rz:w*.45,b:bb},{c:P[1],rx:w,rz:w*.62,b:bb},{c:P[2],rx:w*.8,rz:w*.52,b:bb},{c:P[3],rx:w*.18,rz:w*.14,b:bb}],6,Math.abs(a)>2?C.hair2:C.hair);}
  g.ball(0,1.834,-.050,.058,.050,.056,C.hair,12,6);
  g.loft([{c:[0,1.812,-.048],rx:.040,rz:.040,b:[B('head'),0,0]},{c:[0,1.838,-.048],rx:.040,rz:.040,b:[B('head'),0,0]}],10,C.cord,false);
- for(const c of PONY){const n=c.pts.length,R2=[];for(let j=0;j<n;j++){const t=j/(n-1),r=.042*(1-t*.45)*Math.sin(.62+t*2.05)+.006;
-  R2.push({c:c.pts[j],rx:r*1.25,rz:r*.90,b:[c.ids[Math.min(j,n-2)],c.ids[Math.max(0,Math.min(j-1,n-2))],j>0&&j<n-1?.5:0]})}g.loft(R2,9,C.hair);}
+ for(const c of PONY){const n=c.pts.length,R2=[];for(let j=0;j<n;j++){const t=j/(n-1),r=.040*Math.pow(1-t,1.25)+.0028;
+  R2.push({c:c.pts[j],rx:r*1.15,rz:r*.82,b:[c.ids[Math.min(j,n-2)],c.ids[Math.max(0,Math.min(j-1,n-2))],j>0&&j<n-1?.5:0]})}g.loft(R2,7,C.hair);}
  for(const c of BANG){const R2=c.pts.map((p,j)=>({c:p,rx:[.017,.014,.0022][j],rz:[.011,.009,.002][j],b:[c.ids[Math.min(j,1)],0,0]}));g.loft(R2,7,C.hair);}
  for(const c of SIDE){const R2=c.pts.map((p,j)=>({c:p,rx:[.013,.012,.010,.004][j],rz:[.019,.018,.015,.006][j],b:[c.ids[Math.min(j,2)],0,0]}));g.loft(R2,6,C.hair);}
  // ---------- katana
@@ -389,13 +394,13 @@ function animateHero(h,dt,time){
  E_('thighR',-.06*idle,-.12*idle,-.02);E_('shinR',.12*idle,0,0);E_('thighL',0,.1*idle,.055);E_('footR',-.06*idle,0,0);
  E_('armL',.06,0,.13+.015*br);E_('foreL',-.22,0,0);E_('armR',.02,0,-.15-.015*br);E_('foreR',-.3,0,0);E_('handR',.85,0,0);
  hipOff[1]+=-.012*idle+.004*br*idle;hipOff[0]+=.025*idle;
- if(mv>.001){const w=mv,St=lerp(.32,.56,run),duty=lerp(.63,.42,run),liftH=lerp(.085,.22,run);
+ if(mv>.001){const w=mv,St=lerp(.32,.46,run),duty=lerp(.63,.46,run),liftH=lerp(.085,.19,run);
   const cyc=1,ph=((h.phase/TAU)%1+1)%1,legs=[['L',1,0],['R',-1,.5]],ft=[];let stDz=0,stN=0;
   for(const[n,sx,off]of legs){const t=(ph+off)%1;let dz,y,pt;
    if(t<duty){const u=t/duty;dz=St-2*St*u;y=0;pt=lerp(-.20,.40,smooth((u-.60)/.40));stDz+=dz;stN++;}
    else{const u=(t-duty)/(1-duty);dz=-St+2*St*smooth(u);y=liftH*Math.sin(PI*u);pt=lerp(.40,-.20,smooth(u/.45));}
    ft.push({n,sx,dz,y,pt,st:t<duty});}
-  const hy=Math.max(.10+Math.sqrt(Math.max(.06,.870*.870-Math.pow(stN?stDz/stN:0,2))),.888-lerp(.04,.10,run)),hipY=(hy-.98)*w;
+  const bob=.10+Math.sqrt(Math.max(.06,.870*.870-Math.pow(stN?stDz/stN:0,2))),flr=.888-lerp(.04,.05,run),hy=lerp(Math.max(bob,flr),Math.max(.930,flr),run*.55),hipY=(hy-.98)*w;
   hipOff[1]+=hipY;
   for(const f of ft){const L1=.44,L2=.44,ay=(.10+f.y-(.98+hipY))-hipOff[1]+hipOff[1],az=f.dz;
    let d=Math.hypot(ay,az);d=Math.min(Math.max(d,.12),L1+L2-.012);
@@ -405,12 +410,12 @@ function animateHero(h,dt,time){
    E_('shin'+f.n,kn*w,0,0);
    E_('foot'+f.n,(-(th+kn)+f.pt)*w,0,0);
    if(f.st)hipOff[0]+=f.sx*.020*w;}
-  E_('hips',0,.115*s*w,.055*c*w);E_('spine',lerp(.06,.40,run)*w,-.15*s*w,-.02*c*w);
-  E_('chest',.10*run*w,-.20*s*w,0);E_('head',-.34*run*w,.14*s*w,0);
+  E_('hips',0,.115*s*w,.055*c*w);E_('spine',lerp(.06,.22,run)*w,-.15*s*w,-.02*c*w);
+  E_('chest',.06*run*w,-.20*s*w,0);E_('head',-.16*run*w,.14*s*w,0);
   // arms: counter-swing, trailing back at a run
   const sw=s*w;
-  E_('armL',(sw*.62*(1-run)+(.82+sw*.20)*run)*w,0,.20*run*w);E_('foreL',(-.22*(1-run)-.42*run)*w,0,0);
-  E_('armR',(-sw*.40*(1-run)+(.90-sw*.14)*run)*w,0,-.26*run*w);E_('foreR',(-.10-.22*run)*w,0,0);E_('handR',(.30+.30*run)*w,0,0);}
+  E_('armL',(sw*.62*(1-run)+(.62+sw*.26)*run)*w,0,.10*run*w);E_('foreL',(-.22*(1-run)-.42*run)*w,0,0);
+  E_('armR',(-sw*.40*(1-run)+(.70-sw*.18)*run)*w,0,-.13*run*w);E_('foreR',(-.10-.22*run)*w,0,0);E_('handR',(.30+.30*run)*w,0,0);}
  E_('spine',h.accLean*.5,0,h.turnLean*.5);E_('hips',h.accLean*.3,0,h.turnLean*.5);
  let dodgeSpin=0;
  if(h.atk){const a=ATK[h.atk.i],t=h.atk.t/a.dur,o=samplePose(a.k,t,{}),base={};
