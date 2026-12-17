@@ -59,7 +59,9 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 .slots,.row{display:flex;gap:6px;flex-wrap:wrap}.slots{flex-wrap:nowrap}.slots button{padding:6px 10px}
 .relic{font-size:13px}
 #mbody button{touch-action:pan-y}
-#savecode{width:100%;box-sizing:border-box;height:54px;background:var(--ink);color:var(--paper);border:1px solid rgba(239,230,212,.3);border-radius:6px;font:11px monospace}
+#mclose{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:26;width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;line-height:1;background:var(--red);border-color:var(--gold);color:#fff;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+#mbody{padding-top:52px}
+#savecode{width:100%;box-sizing:border-box;height:54px;touch-action:pan-y;background:var(--ink);color:var(--paper);border:1px solid rgba(239,230,212,.3);border-radius:6px;font:11px monospace}
 #title{background:linear-gradient(90deg,transparent 30%,rgba(10,7,14,.75));justify-items:start;direction:rtl}
 #title .in{display:grid;gap:12px;max-width:330px;margin-inline-start:4%}
 #title h1{font:700 clamp(40px,7vw,76px)/1.05 var(--d);margin:0;text-shadow:0 4px 0 var(--ink)}
@@ -80,13 +82,13 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 <div id="skills"><button data-slot="0"><b>1</b><em></em><s></s></button><button data-slot="1"><b>2</b><em></em><s></s></button><button data-slot="2"><b>3</b><em></em><s></s></button><button data-slot="3"><b>4</b><em></em><s></s></button></div>
 <div id="touch"><div id="stick"><div id="nub"></div></div><button id="bAtk">ضربة</button><button id="bDodge">تفادي</button></div>
 <div id="toast"></div>
-<div id="modal" hidden><div id="mbody"></div></div>
+<div id="modal" hidden><button id="mclose" aria-label="قفل">✕</button><div id="mbody"></div></div>
 <div id="title"><div class="in"><h1>رونين البرج</h1><p>WASD للحركة · الماوس للكاميرا · كليك للضربة · مسافة للتفادي · 1-4 للسكيلز · Shift للمشي · M للقائمة</p><p>اتمرن في الغابة، دوّر على آثار الأبطال، والبرج آخر طريق الفوانيس.</p><button id="start" class="main">ابدأ</button></div></div>
 <div id="nogl" hidden>المتصفح ده مش مشغل WebGL2. جرب Chrome محدث.</div>
 </div>
 <script>
 'use strict';
-const BUILD=9;
+const BUILD=10;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -964,6 +966,8 @@ function openModal(kind){paused=true;if(document.pointerLockElement)document.exi
   if(world.floor)btn('اخرج من البرج',()=>{closeModal();enterForest(true)},b);
   btn('كمل اللعب',closeModal,b,'main')}}
 function closeModal(){$('modal').hidden=true;paused=false}
+$('mclose').addEventListener('click',e=>{e.stopPropagation();closeModal()});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
 // ---- input
 let touch=matchMedia('(pointer:coarse)').matches;
 function setTouch(v){touch=v;document.body.classList.toggle('touch',v)}setTouch(touch);
