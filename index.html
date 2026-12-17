@@ -86,7 +86,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=7;
+const BUILD=8;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -772,7 +772,9 @@ function updateFoes(dt){
   const dx=hero.x-f.x,dz=hero.z-f.z,d=Math.hypot(dx,dz);f.y=world.h(f.x,f.z);
   if(f.stun>0){f.stun-=dt;continue}
   f.cool-=dt;
-  if(f.state=='wind'){f.t-=dt;if(f.t<=0){f.state='chase';f.cool=f.boss?1.5:1.6}continue}
+  f.wa=Math.max(0,(f.wa||0)-dt*5);f.sa=Math.max(0,(f.sa||0)-dt*7);
+  if(f.state=='wind'){f.wa=Math.min(1,(f.wa||0)+dt*9);f.t-=dt;if(f.t<=0){f.state='strike';f.st=.26;f.sa=1}continue}
+  if(f.state=='strike'){f.sa=Math.min(1,(f.sa||0)+dt*14);f.st-=dt;if(f.st<=0){f.state='chase';f.cool=f.boss?1.5:1.6}continue}
   const aggro=f.boss?24:11;
   if(f.state=='idle'){if(d<aggro&&!hero.dead)f.state='chase';continue}
   if(hero.dead||(!world.floor&&d>34)){f.state='idle';continue}
@@ -856,13 +858,13 @@ function updateCam(dt){const t=[hero.x,hero.y+(cam.ty||1.35),hero.z],cp=Math.cos
  if(shake>0){shake-=dt;e[0]+=(Math.random()-.5)*shake*.35;e[1]+=(Math.random()-.5)*shake*.35}cam.eye=e;
  VP=mmul(mpersp(.95,W_/H_,.08,420),mlook(e,t))}
 function drawFoe(f){if(f.dying>1.3)return;if(Math.hypot(f.x-hero.x,f.z-hero.z)>75)return;
- const die=f.dying?smooth(f.dying/1.2):0,s=f.scale*(1-die*.45),root=mTRS([f.x,f.y-die*.6,f.z],f.yaw,s,0,die*1.45);
- const tint=f.flash>0?[1,.2,.15,.6]:f.stun>0?[.6,.9,1,.55]:null,w=f.walk,wind=f.state=='wind'?1:0,tt=time+f.hx;
+ const die=f.dying?smooth(f.dying/1.2):0,st2=f.sa||0,s=f.scale*(1-die*.45),root=mTRS([f.x+Math.sin(f.yaw)*st2*.45,f.y-die*.6,f.z+Math.cos(f.yaw)*st2*.45],f.yaw,s,0,die*1.45);
+ const tint=f.flash>0?[1,.2,.15,.6]:f.stun>0?[.6,.9,1,.55]:null,w=f.walk,wind=f.wa||0,str=f.sa||0,tt=time+f.hx;
  for(const p of f.parts){let rx=0,ry=0,rz=0,dy=0;
   switch(p.k){case'leg':rx=Math.sin(w)*.6*p.ph;break;
-  case'arm':rx=wind?-2.2:-Math.sin(w)*.5*p.ph;break;case'armR':rx=wind?-2.5:-Math.sin(w)*.5*p.ph;break;
-  case'body':dy=Math.sin(tt*2)*.025;rx=wind?-.18:0;break;case'head':dy=Math.sin(tt*2)*.035;rx=wind?-.35:Math.sin(tt)*.06;break;
-  case'tail':ry=Math.sin(tt*3)*.45;break;case'float':dy=Math.sin(tt*2.2)*.16;rx=wind?-.45:.08;break;
+  case'arm':rx=-2.2*wind+.95*str-Math.sin(w)*.5*p.ph*(1-Math.min(1,wind+str));break;case'armR':rx=-2.5*wind+1.15*str-Math.sin(w)*.5*p.ph*(1-Math.min(1,wind+str));break;
+  case'body':dy=Math.sin(tt*2)*.025;rx=-.18*wind+.34*str;break;case'head':dy=Math.sin(tt*2)*.035;rx=-.35*wind+.18*str+Math.sin(tt)*.06*(1-Math.min(1,wind+str));break;
+  case'tail':ry=Math.sin(tt*3)*.45;break;case'float':dy=Math.sin(tt*2.2)*.16;rx=-.45*wind+.08+.30*str;break;
   case'orbit':ry=p.ph+tt*(wind?5:1.5);dy=Math.sin(tt*3+p.ph)*.2;break;case'sleg':rz=Math.max(0,Math.sin(w+(p.ph>0?0:PI)))*.3*(p.p[0]<0?-1:1);break;}
   const L=mQ(qeuler(rx,ry,rz),[p.p[0],p.p[1]+dy,p.p[2]]);draw(p.m,mmul(root,L),2.2,tint)}}
 function render(dt){resize();updateEnv();updateCam(dt);
