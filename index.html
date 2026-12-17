@@ -88,7 +88,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=16;
+const BUILD=17;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -644,23 +644,77 @@ function buildFloor(n){const t=theme(n),w=new World(),R=RNG(n*991);w.radius=34;w
  w.finish();return w}
 // ---- creature meshes: rigid parts {m,p:pivot,k:animation kind}
 const BODIES=['oni','wolf','spirit','spider','golem'];
-function buildCreature(kind,c1,c2,boss,seed=1){const parts=[],R=RNG(seed),dark=hex(0x1b1418),eye=hex(0xffe27a);
- const part=(p,k,f,ph=0)=>{const g=new Geo();f(g);parts.push({m:g.mesh(),p,k,ph})};
- const horns=(g,y,z,s)=>{const n=boss?3+Math.floor(R()*3):1+Math.floor(R()*2);for(let i=0;i<n;i++){const x=(i-(n-1)/2)*s*.55;g.M=mTRS([x,y,z],0,1,-.15,-x*1.6);g.loft([{c:[0,0,0],rx:s*.2,rz:s*.2},{c:[0,s*(boss?1.5:1),0],rx:.01,rz:.01}],6,boss?hex(0xe8c35a):hex(0xeee3cc));g.M=null}};
- const eyes=(g,y,z,s)=>{for(const x of[-s,s])g.ball(x,y,z,.05,.035,.04,eye,6,3)};
- if(kind=='oni'||kind=='golem'){const G=kind=='golem',W=G?1.3:1;
-  part([0,.95,0],'body',g=>{g.ball(0,.3,0,.34*W,.5,.26*W,c1);g.box(0,-.08,0,.62*W,.28,.45*W,c2)});
-  part([0,1.75,0],'head',g=>{g.ball(0,.12,0,.23,.26,.23,c1);eyes(g,.17,.215,.09);g.box(0,.0,.21,.2,.04,.06,dark);horns(g,.3,.05,.2)});
-  for(const s of[-1,1]){part([s*.46*W,1.5,0],s<0?'armR':'arm',g=>{g.ball(0,-.38,0,.14*W,.48,.14*W,c1);g.ball(0,-.82,0,.17*W,.17,.17*W,G?c2:c1);if(s<0&&!G){g.box(0,-.85,.5,.12,.12,1.1,hex(0x4a3428));g.box(0,-.85,.95,.24,.24,.5,hex(0x3a3a42))}},s);
-   part([s*.2*W,.9,0],'leg',g=>{g.ball(0,-.42,0,.16*W,.5,.17*W,c2);g.box(0,-.84,.1,.26*W,.14,.42,dark)},s)}}
- else if(kind=='wolf'){part([0,.72,0],'body',g=>{g.ball(0,.05,0,.3,.33,.72,c1);for(let k=0;k<4;k++){g.M=mTRS([0,.33,-.35+k*.24],0,1,-.5);g.loft([{c:[0,0,0],rx:.07,rz:.1},{c:[0,.3,0],rx:.01,rz:.01}],4,c2);g.M=null}});
-  part([0,.98,.7],'head',g=>{g.ball(0,.05,.1,.23,.23,.28,c1);g.ball(0,-.04,.42,.13,.12,.26,c2);g.ball(0,-.01,.66,.055,.05,.05,dark,6,3);eyes(g,.13,.33,.11);horns(g,.24,.05,.18)});
-  part([0,.85,-.68],'tail',g=>{g.ball(0,.05,-.35,.12,.14,.45,c2)});
-  for(const[x,z,ph]of[[-.2,.45,1],[.2,.45,-1],[-.2,-.45,-1],[.2,-.45,1]])part([x,.65,z],'leg',g=>{g.ball(0,-.32,0,.1,.38,.11,c1);g.box(0,-.62,.07,.17,.09,.27,dark)},ph)}
- else if(kind=='spirit'){part([0,1.35,0],'float',g=>{g.loft([{c:[0,-1,0],rx:.04,rz:.04},{c:[0,-.55,0],rx:.3,rz:.3},{c:[0,-.1,0],rx:.46,rz:.42},{c:[0,.35,0],rx:.36,rz:.33},{c:[0,.6,0],rx:.08,rz:.08}],12,c1);eyes(g,.2,.36,.13);g.ball(0,-.04,.42,.13,.09,.05,dark,8,3);horns(g,.52,0,.22)});
-  for(let k=0;k<(boss?6:3);k++)part([0,1.4,0],'orbit',g=>{g.ball(.95,0,0,.14,.2,.14,c2,7,4)},k*TAU/(boss?6:3))}
- else{part([0,.62,0],'body',g=>{g.ball(0,.15,-.55,.58,.48,.7,c1);g.ball(0,.3,-.55,.3,.38,.42,c2);g.ball(0,.05,.25,.34,.3,.38,c1);for(let k=0;k<3;k++)eyes(g,.12+k*.08,.6-k*.04,.07+k*.04);horns(g,.33,.3,.2);for(const s of[-1,1]){g.M=mTRS([s*.14,-.1,.58],0,1,2.6);g.loft([{c:[0,0,0],rx:.06,rz:.06},{c:[0,.34,0],rx:.01,rz:.01}],5,dark);g.M=null}});
-  for(let k=0;k<8;k++){const s=k<4?-1:1,j=k%4;part([s*.28,.7,.35-j*.22],'sleg',g=>{g.M=mQ(qeuler(0,s*(j-1.5)*-.28,s*-.95),[0,0,0]);g.ball(0,.42,0,.075,.48,.075,c2,6,3);g.M=mmul(g.M,mQ(qeuler(0,0,s*-1.75),[0,.84,0]));g.ball(0,.65,0,.055,.7,.055,dark,6,3);g.M=null},(j%2?1:-1)*s)}}
+function buildCreature(kind,c1,c2,boss,seed=1){const parts=[],R=RNG(seed),dark=hex(0x171219),eye=hex(0xfff0a0),bone=hex(0xf2e6cf),claw=hex(0x2a2329);
+ const part=(p,k,f,ph=0,gl=0)=>{const g=new Geo();f(g);parts.push({m:g.mesh(),p,k,ph,gl})};
+ const horns=(g,y,z,s,n,col)=>{for(let i=0;i<n;i++){const x=(i-(n-1)/2)*s*.62;g.M=mTRS([x,y,z],0,1,-.18,-x*1.5);
+   g.loft([{c:[0,0,0],rx:s*.19,rz:s*.19},{c:[0,s*.55,0],rx:s*.12,rz:s*.12},{c:[0,s*(boss?1.5:1.05),0],rx:.008,rz:.008}],6,col||bone);g.M=null}};
+ const eyes=(g,y,z,s)=>{for(const x of[-s,s]){g.ball(x,y,z,.052,.038,.042,eye,7,3);g.ball(x*1.02,y+.004,z+.03,.021,.019,.016,hex(0x2a1200),6,3)}};
+ const teeth=(g,y,z,n,w,up)=>{for(let i=0;i<n;i++){const x=(i-(n-1)/2)*w;g.M=mTRS([x,y,z],0,1,up?PI:0,0);
+   g.loft([{c:[0,0,0],rx:.017,rz:.017},{c:[0,.055,0],rx:.002,rz:.002}],4,bone);g.M=null}};
+ const fur=(g,y,z,s,col,n,spread)=>{for(let i=0;i<n;i++){const a=(i/n)*TAU,x=Math.sin(a)*spread;
+   g.M=mTRS([x,y+Math.cos(a)*spread*.5,z],0,1,-.55,a*.3);g.loft([{c:[0,0,0],rx:s*.10,rz:s*.07},{c:[0,s*.42,0],rx:.004,rz:.004}],4,col);g.M=null}};
+ if(kind=='wolf'){
+  part([0,.64,0],'body',g=>{
+   g.ball(0,.02,.30,.245,.265,.28,c1);g.ball(0,.01,-.04,.215,.235,.30,c1);g.ball(0,.02,-.36,.20,.215,.23,c1);
+   g.ball(0,.16,.24,.165,.13,.20,c2);                                    // shoulder hump
+   g.ball(0,.20,-.06,.13,.10,.26,c2);                                    // spine ridge
+   for(let k=0;k<6;k++){g.M=mTRS([0,.22-k*.055,-.02-k*.13],0,1,-.5);
+    g.loft([{c:[0,0,0],rx:.055,rz:.04},{c:[0,.16,0],rx:.004,rz:.004}],4,c2);g.M=null}
+   for(const s2 of[-1,1]){g.ball(s2*.20,.06,.30,.07,.13,.10,c2)}});      // shoulder blades
+  part([0,.84,.46],'head',g=>{
+   g.M=mTRS([0,-.06,-.12],0,1,-.7);g.loft([{c:[0,0,0],rx:.145,rz:.15},{c:[0,.20,0],rx:.115,rz:.12}],8,c1);g.M=null;
+   g.ball(0,.13,.16,.15,.145,.165,c1);                                   // skull
+   g.ball(0,.085,.33,.10,.088,.17,c1);                                   // muzzle
+   g.ball(0,.085,.47,.058,.05,.045,dark,7,4);                            // nose
+   eyes(g,.145,.27,.088);
+   for(const s2 of[-1,1]){g.M=mTRS([s2*.095,.235,.10],0,1,0,-s2*.35);
+    g.loft([{c:[0,0,0],rx:.06,rz:.035},{c:[0,.16,0],rx:.004,rz:.004}],5,c2);g.M=null}   // ears
+   horns(g,.24,.02,.16,boss?3:2,c2);
+   teeth(g,.045,.36,4,.045,false)});
+  part([0,.735,.50],'jaw',g=>{g.ball(0,-.035,.14,.082,.048,.15,c2);g.ball(0,-.045,.05,.075,.05,.07,dark);
+   teeth(g,.005,.20,4,.042,true)});
+  part([0,.70,-.58],'tail',g=>{g.M=mTRS([0,0,0],0,1,-.55);
+   g.loft([{c:[0,0,0],rx:.085,rz:.085},{c:[0,.26,0],rx:.065,rz:.065},{c:[0,.52,0],rx:.042,rz:.042},{c:[0,.74,0],rx:.012,rz:.012}],7,c1);g.M=null;
+   fur(g,.40,0,.34,c2,4,.05)});
+  for(const[x,z,ph]of[[-.175,.32,1],[.175,.32,-1],[-.175,-.36,-1],[.175,-.36,1]]){
+   part([x,.62,z],'leg',g=>{g.ball(0,-.06,0,.088,.13,.105,c1);g.ball(0,-.22,0,.072,.17,.082,c1);g.ball(0,-.375,0,.062,.055,.062,c2)},ph);
+   part([x,.245,z],'leg2',g=>{g.ball(0,-.06,0,.052,.115,.058,c1);g.ball(0,-.175,.012,.046,.045,.05,c2);
+    g.M=mTRS([0,-.205,.035],0,1,0);g.box(0,0,0,.115,.055,.20,dark);g.M=null},ph)}
+  if(boss)part([0,.90,.30],'body',g=>{fur(g,0,0,.9,c2,8,.30)})}
+ else if(kind=='oni'||kind=='golem'){const G=kind=='golem',W=G?1.28:1;
+  part([0,.92,0],'body',g=>{g.ball(0,.22,0,.34*W,.42,.25*W,c1);g.ball(0,-.10,0,.30*W,.30,.24*W,c1);
+   g.box(0,-.30,0,.60*W,.30,.42*W,c2);                                   // belt
+   for(const s2 of[-1,1]){g.ball(s2*.26*W,.40,.02,.15,.19,.16,c2)}});    // shoulders
+  part([0,1.56,0],'head',g=>{g.ball(0,.12,0,.285,.30,.27,c1);g.ball(0,-.04,.04,.245,.14,.23,c2);
+   eyes(g,.175,.245,.112);g.box(0,-.02,.25,.19,.06,.06,dark);
+   horns(g,.36,.03,.26,boss?4:2,G?hex(0x8d9a6a):bone);fur(g,-.17,0,.58,c2,5,.15)});
+  part([0,1.42,.12],'jaw',g=>{g.box(0,-.11,.17,.25,.08,.24,c2);teeth(g,-.06,.31,5,.06,true)});
+  for(const s2 of[-1,1]){
+   part([s2*.44*W,1.36,0],s2<0?'armR':'arm',g=>{g.ball(0,-.20,0,.145*W,.30,.145*W,c1);g.ball(0,-.55,0,.13*W,.26,.13*W,c1);
+    g.ball(0,-.82,0,.165*W,.16,.165*W,G?c2:c1);
+    if(s2<0&&!G){g.M=mTRS([0,-.86,.34],0,1,-.5);g.loft([{c:[0,0,0],rx:.055,rz:.055},{c:[0,.95,0],rx:.09,rz:.09},{c:[0,1.30,0],rx:.11,rz:.11}],7,hex(0x4a3428));g.M=null;
+     for(let k=0;k<3;k++){g.M=mTRS([0,-.82+k*.16,.28],0,1,0);g.box(0,0,0,.16,.05,.16,hex(0x3a3a42));g.M=null}}},s2);
+   part([s2*.20*W,.92,0],'leg',g=>{g.ball(0,-.24,0,.155*W,.28,.17*W,c2);g.ball(0,-.50,0,.125*W,.16,.13*W,c1)},s2);
+   part([s2*.20*W,.34,0],'leg2',g=>{g.ball(0,-.14,0,.105*W,.17,.11*W,c1);g.box(0,-.28,.06,.24*W,.11,.40,dark)},s2)}}
+ else if(kind=='spirit'){
+  part([0,1.30,0],'float',g=>{g.loft([{c:[0,-1.05,0],rx:.03,rz:.03},{c:[0,-.62,0],rx:.28,rz:.28},
+   {c:[0,-.20,0],rx:.44,rz:.40},{c:[0,.18,0],rx:.40,rz:.36},{c:[0,.46,0],rx:.26,rz:.24},{c:[0,.60,0],rx:.07,rz:.07}],12,c1);
+   g.ball(0,.26,.30,.10,.12,.06,c2);eyes(g,.30,.31,.075);teeth(g,.16,.32,4,.035,false);
+   horns(g,.52,.02,.20,boss?4:2,c2);
+   for(const s2 of[-1,1]){g.M=mTRS([s2*.40,.05,0],0,1,.9);g.loft([{c:[0,0,0],rx:.09,rz:.07},{c:[0,.34,0],rx:.05,rz:.04},{c:[0,.62,0],rx:.01,rz:.01}],6,c1);g.M=null}});
+  part([0,1.34,0],'jaw',g=>{g.box(0,-.05,.30,.12,.05,.09,c2);teeth(g,-.02,.33,3,.035,true)});
+  for(let k=0;k<(boss?6:3);k++)part([0,1.40,0],'orbit',g=>{g.ball(.95,0,0,.13,.19,.13,c2,7,4)},k*TAU/(boss?6:3),1)}
+ else{part([0,.58,0],'body',g=>{g.ball(0,.10,-.62,.52,.44,.62,c1);g.ball(0,.22,-.62,.28,.34,.40,c2);
+   g.ball(0,.02,.18,.33,.29,.40,c1);g.ball(0,-.02,.42,.22,.22,.20,c2);
+   for(let k=0;k<3;k++)eyes(g,.10+k*.09,.56-k*.03,.075+k*.035);
+   horns(g,.30,.26,.22,boss?4:2,c2);fur(g,.30,-.10,.5,c2,6,.28);
+   for(const s2 of[-1,1]){g.M=mTRS([s2*.13,-.06,.52],0,1,2.5);g.loft([{c:[0,0,0],rx:.055,rz:.055},{c:[0,.34,0],rx:.01,rz:.01}],5,dark);g.M=null}});
+  part([0,.62,.46],'jaw',g=>{g.box(0,-.10,.16,.30,.09,.26,c2);teeth(g,-.045,.26,6,.05,true)});
+  for(let k=0;k<8;k++){const s2=k<4?-1:1,j=k%4,z0=.34-j*.24,spread=1+j*.22;
+   part([0,0,0],'sleg',g=>{g.loft([{c:[s2*.16,.62,z0],rx:.075,rz:.075},{c:[s2*.30,.70,z0],rx:.062,rz:.062},
+    {c:[s2*.58*spread,.78,z0],rx:.05,rz:.05},{c:[s2*.86*spread,.30,z0],rx:.036,rz:.036},
+    {c:[s2*.96*spread,.02,z0],rx:.012,rz:.012}],6,c2);
+    for(let t=0;t<3;t++){g.M=mTRS([s2*(.30+t*.22)*spread,.62-t*.10,z0],0,1,0);g.box(0,0,0,.03,.10,.03,dark);g.M=null}},(j%2?1:-1)*s2)}}
  return parts}
 // ================= GAME
 const $=id=>document.getElementById(id);
@@ -721,7 +775,7 @@ function spawnFloor(n){const t=theme(n),R=RNG(n*7),k1=BODIES[(n-1)%5],k2=BODIES[
 function hitFoe(f,dmg){if(f.dying||f.hp<=0)return;dmg=Math.round(dmg*(hero.buff>0?2:1));f.hp-=dmg;f.flash=.14;hero.combat=4;
  number(f.x,f.y+2*f.scale,f.z,dmg,'dmg');burst(f.x,f.y+1.1*f.scale,f.z,[.75,.05,.08],16,3.5);
  if(f.state=='idle')f.state='chase';
- if(!f.boss){const d=Math.hypot(f.x-hero.x,f.z-hero.z)||1;f.x+=(f.x-hero.x)/d*.35;f.z+=(f.z-hero.z)/d*.35}
+ const kd=Math.hypot(f.x-hero.x,f.z-hero.z)||1,kk=f.boss?3.6:9.4;f.kvx=(f.kvx||0)+(f.x-hero.x)/kd*kk;f.kvz=(f.kvz||0)+(f.z-hero.z)/kd*kk;
  if(f.hp<=0){f.hp=0;f.dying=.001;teles=teles.filter(q=>q.owner!==f);gainXP(f.xp);number(f.x,f.y+2.6*f.scale,f.z,'+'+Math.round(f.xp*(1+stats().xp))+' خبرة','xp');
   if(f.boss)floorCleared()}}
 function hurtHero(dmg){if(hero.dead||hero.inv>0)return;
@@ -783,8 +837,10 @@ function bossAttack(f,d){const p=f.pat[f.pi++%3],s=f.scale,a=Math.atan2(hero.x-f
 function updateFoes(dt){
  for(let i=foes.length-1;i>=0;i--){const f=foes[i];
   f.flash=Math.max(0,f.flash-dt);
+  if(f.kvx||f.kvz){f.x+=f.kvx*dt;f.z+=f.kvz*dt;const dk=Math.exp(-9*dt);f.kvx*=dk;f.kvz*=dk;
+   if(Math.hypot(f.kvx,f.kvz)<.06){f.kvx=0;f.kvz=0}world.push(f,f.rad||.5)}
   if(f.dying){f.dying+=dt;if(f.dying>1.3){if(!world.floor){f.respawn+=dt;if(f.respawn>25){f.dying=0;f.respawn=0;f.hp=f.max;f.x=f.hx;f.z=f.hz;f.state='idle'}}else{f.el.remove();foes.splice(i,1)}}continue}
-  const dx=hero.x-f.x,dz=hero.z-f.z,d=Math.hypot(dx,dz);f.y=world.h(f.x,f.z);
+  const dx=hero.x-f.x,dz=hero.z-f.z,d=Math.hypot(dx,dz);
   if(f.stun>0){f.stun-=dt;continue}
   f.cool-=dt;
   f.wa=Math.max(0,(f.wa||0)-dt*5);f.sa=Math.max(0,(f.sa||0)-dt*7);
@@ -877,12 +933,15 @@ function drawFoe(f){if(f.dying>1.3)return;if(Math.hypot(f.x-hero.x,f.z-hero.z)>7
  const die=f.dying?smooth(f.dying/1.2):0,st2=f.sa||0,s=f.scale*(1-die*.45),root=mTRS([f.x+Math.sin(f.yaw)*st2*.45,f.y-die*.6,f.z+Math.cos(f.yaw)*st2*.45],f.yaw,s,0,die*1.45);
  const tint=f.flash>0?[1,.2,.15,.6]:f.stun>0?[.6,.9,1,.55]:null,w=f.walk,wind=f.wa||0,str=f.sa||0,tt=time+f.hx;
  for(const p of f.parts){let rx=0,ry=0,rz=0,dy=0;
-  switch(p.k){case'leg':rx=Math.sin(w)*.6*p.ph;break;
+  switch(p.k){case'leg':rx=Math.sin(w)*.62*p.ph;break;
+  case'leg2':rx=.20+.52*Math.max(0,Math.sin(w+1.15+(p.ph>0?0:PI)))*(1-Math.min(1,wind+str)*.65);break;
+  case'jaw':rx=.80*wind*(1-str*.55)+.09*Math.sin(tt*2.4)*(1-wind);break;
+  case'ear':rz=Math.sin(tt*3+p.ph)*.13;break;
   case'arm':rx=-2.2*wind+.95*str-Math.sin(w)*.5*p.ph*(1-Math.min(1,wind+str));break;case'armR':rx=-2.5*wind+1.15*str-Math.sin(w)*.5*p.ph*(1-Math.min(1,wind+str));break;
-  case'body':dy=Math.sin(tt*2)*.025;rx=-.18*wind+.34*str;break;case'head':dy=Math.sin(tt*2)*.035;rx=-.35*wind+.18*str+Math.sin(tt)*.06*(1-Math.min(1,wind+str));break;
+  case'body':dy=Math.sin(tt*2)*.022+.05*str;rx=-.12*wind+.28*str;break;case'head':dy=Math.sin(tt*2)*.03;rx=-.34*wind+.44*str+Math.sin(tt)*.05*(1-Math.min(1,wind+str));break;
   case'tail':ry=Math.sin(tt*3)*.45;break;case'float':dy=Math.sin(tt*2.2)*.16;rx=-.45*wind+.08+.30*str;break;
   case'orbit':ry=p.ph+tt*(wind?5:1.5);dy=Math.sin(tt*3+p.ph)*.2;break;case'sleg':rz=Math.max(0,Math.sin(w+(p.ph>0?0:PI)))*.3*(p.p[0]<0?-1:1);break;}
-  const L=mQ(qeuler(rx,ry,rz),[p.p[0],p.p[1]+dy,p.p[2]]);draw(p.m,mmul(root,L),2.2,tint)}}
+  const L=mQ(qeuler(rx,ry,rz),[p.p[0],p.p[1]+dy,p.p[2]]);draw(p.m,mmul(root,L),p.gl?1.1:2.2,tint,1,p.gl?1:0)}}
 // ---- instanced grass: one blade mesh, one draw call, rebuilt around the player
 const GRASS=progN(`in vec3 aP;in float aC;in vec4 iA;in vec4 iB;
 uniform mat4 uVP;uniform vec3 uEye,uFwd,uFog;uniform float uT,uMaxD;uniform vec2 uC;uniform vec4 uFade;out vec3 vC;out float vD;
