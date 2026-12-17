@@ -210,7 +210,8 @@ for(const s of[1,-1])for(let k=0;k<2;k++){const x=s*(.086+k*.012),z=.014-k*.028;
 for(let k=0;k<10;k++){const a=TAU*k/10,s=Math.sin(a),c=Math.cos(a),pts=[];for(let j=0;j<4;j++)pts.push([s*(.146+j*.040),1.0-j*.17,c*(.116+j*.038)]);
  SKIRT.push(addChain('skirt'+k+'_','hips',pts,.13,8,.03));}
 // wide kimono sleeves, hung from the shoulder
-for(const[s,x]of[['L',1],['R',-1]])for(const z of[.062,-.062]){SLEEVE.push(addChain('slv'+s+(z>0?'f':'b'),'arm'+s,[[.136*x,1.470,z],[.150*x,1.190,z*1.25],[.162*x,.900,z*1.42],[.168*x,.665,z*1.5]],.16,7,.02));}
+for(const[s,x]of[['L',1],['R',-1]])for(const z of[.062,-.062]){SLEEVE.push(addChain('slv'+s+(z>0?'f':'b'),'arm'+s,[[.136*x,1.470,z],[.152*x,1.255,z*1.18],[.164*x,1.045,z*1.30]],.16,7,.02));}
+SLEEVE.forEach(c=>{c.hang=true;c.hangSeg=vlen(vsub(c.pts[1],c.pts[0]))});
 
 for(const[L,k,d]of[[PONY,10,7],[BANG,120,18],[SIDE,90,15],[SKIRT,16,7],[SLEEVE,3,4.5]])for(const c of L){c.stiff=k;c.damp=d}
 PONY[1].rad=.046;
@@ -265,7 +266,7 @@ function buildHero(){const g=new Geo(),B=n=>BI[n];
   g.loft([ring(.132*x,1.472,0,.052,.058,'clav'+s,A,.4),ring(.144*x,1.38,0,.056,.062,A),ring(.152*x,1.25,0,.050,.056,A,E,.55),ring(.158*x,1.16,0,.042,.048,E)],12,C.kim);
   g.mat=3;g.bone(B(E),B(A),.4);
   g.loft([ring(.160*x,1.17,0,.031,.033,E),ring(.168*x,1.05,0,.028,.030,E),ring(.176*x,.955,0,.023,.025,E,H,.5)],10,C.band);
-  g.bone(B(H));g.ball(.180*x,.895,.004,.023,.050,.032,C.skin,10,5);
+  g.bone(B(H));g.ball(.180*x,.895,.004,.023,.050,.032,C.kim2,10,5);
   if(x<0){g.mat=4;g.bone(B(E));for(let k=0;k<8;k++){const t=k/8,y=1.148-t*.180,cx=.160*x+t*.016,r=.036-t*.010;
     g.loft([ring(cx,y,0,r,r,E),ring(cx,y-.027,0,r,r,E)],10,C.band,false)}}
  }
@@ -305,10 +306,10 @@ function buildHero(){const g=new Geo(),B=n=>BI[n];
  crest(.870,.205,.172,-.55,.056,SKIRT[9].ids[1]);
  crest(.800,.210,.176,2.2,.046,SKIRT[3].ids[1]);
  // ---------- sleeves
- for(const c of SLEEVE){g.mat=4;const W=[[.052,.046],[.072,.060],[.078,.064],[.074,.062]],R2=[];
-  for(let j=0;j<4;j++)R2.push({c:c.pts[j],rx:W[j][0],rz:W[j][1],b:[c.ids[Math.min(j,2)],0,0]});
+ for(const c of SLEEVE){g.mat=4;const W=[[.060,.052],[.088,.074],[.094,.078]],R2=[];
+  for(let j=0;j<3;j++)R2.push({c:c.pts[j],rx:W[j][0],rz:W[j][1],b:[c.ids[Math.min(j,1)],0,0]});
   g.loft(R2,12,C.kim,false);
-  const e=c.pts[3],b2=c.ids[2];g.bone(b2);g.loft([{c:[e[0],e[1]+.004,e[2]],rx:.066,rz:.054,b:[b2,0,0]},{c:[e[0],e[1]+.012,e[2]],rx:.050,rz:.040,b:[b2,0,0]}],12,C.kim2,false);}
+  const e=c.pts[2],b2=c.ids[1];g.bone(b2);g.loft([{c:[e[0],e[1]+.006,e[2]],rx:.084,rz:.070,b:[b2,0,0]},{c:[e[0],e[1]+.020,e[2]],rx:.058,rz:.048,b:[b2,0,0]}],12,C.kim2,false);}
  // ---------- head
  g.mat=3;g.bone(B('head'));
  const HR=[[1.588,.030,.038,.014],[1.608,.048,.058,.022],[1.632,.064,.076,.018],[1.656,.074,.086,.012],[1.682,.081,.091,.006],[1.706,.085,.095,.002],[1.732,.087,.097,-.002],[1.760,.086,.096,-.006],[1.788,.082,.092,-.010],[1.812,.072,.082,-.014],[1.832,.050,.060,-.016],[1.845,.020,.026,-.018]];
@@ -457,7 +458,9 @@ function springs(h,dt){
  const carry=vscl([cur.x-prev.x,cur.y-prev.y,cur.z-prev.z],.93/n);
  for(let s=1;s<=n;s++){const t=s/n,at=i=>({wp:mix(prev.p[i],cur.p[i],t),wq:qnlerp(prev.q[i],cur.q[i],t)});
   const cols=COLL.map(([nm,o,r])=>{const b=at(BI[nm]);return[vadd(b.wp,qrot(b.wq,o)),r]});
-  for(const c of CH){if(c.follow)continue;const p=at(c.par),b=BN[c.par],rest=c.pts.map(q=>vadd(p.wp,qrot(p.wq,vsub(q,b.bind))));
+  for(const c of CH){if(c.follow)continue;const p=at(c.par),b=BN[c.par];let rest;
+   if(c.hang){const a=vadd(p.wp,qrot(p.wq,vsub(c.pts[0],b.bind)));rest=c.pts.map((q,i)=>[a[0],a[1]-c.hangSeg*i,a[2]])}
+   else rest=c.pts.map(q=>vadd(p.wp,qrot(p.wq,vsub(q,b.bind))));
    const old=c.x.map(x=>x.slice()),damping=Math.exp(-c.damp*H);
    for(let i=1;i<c.x.length;i++){const x=c.x[i],v=c.v[i],k=1-Math.exp(-c.stiff*H/(1+i*.3));
     for(let d=0;d<3;d++){x[d]+=carry[d];old[i][d]=x[d];v[d]*=damping;if(d==1)v[d]-=c.grav*H;x[d]+=v[d]*H;x[d]+=(rest[i][d]-x[d])*k}}
