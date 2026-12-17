@@ -88,7 +88,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=10;
+const BUILD=12;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -452,15 +452,14 @@ function animateHero(h,dt,time){
   const f=Math.sin(clamp(t,0,1)*PI)*(1-mv*.7);
   E_('thighL',-.75*f,0,.08*f);E_('shinL',.95*f,0,0);E_('thighR',.35*f,0,-.1*f);E_('shinR',.55*f,0,0);E_('footL',-.2*f,0,0);hipOff[1]-=.17*f;}
  if(h.dodge>0){const t=1-h.dodge/DDUR,
-  push=Math.sin(clamp(t/.30,0,1)*PI),glide=Math.sin(clamp((t-.14)/.58,0,1)*PI),land=Math.sin(clamp((t-.70)/.30,0,1)*PI);
-  hipOff[1]-=.26*glide+.17*land+.10*push;
-  E_('spine',.58*glide+.16*land-.10*push,0,.10*glide);
-  E_('chest',.24*glide+.08*land,0,0);E_('head',-.40*glide-.10*land,0,0);
-  E_('thighL',-.85*glide+.55*push-.22*land,0,.14*glide);E_('shinL',1.15*glide+.70*push+.85*land,0,0);
-  E_('thighR',-.30*glide-.55*push-.35*land,0,-.16*glide);E_('shinR',.85*glide+.55*push+.90*land,0,0);
-  E_('footL',-.25*glide,0,0);E_('footR',.20*glide,0,0);
-  E_('armL',.55*glide+.35*push,0,.48*glide+.18*push);E_('armR',.62*glide+.35*push,0,-.48*glide-.18*push);
-  E_('foreL',-.55*glide-.3*push,0,0);E_('foreR',-.45*glide-.3*push,0,0);}
+  push=Math.sin(clamp(t/.20,0,1)*PI),step=Math.sin(clamp((t-.08)/.60,0,1)*PI),plant=Math.sin(clamp((t-.58)/.42,0,1)*PI);
+  hipOff[1]+=.05*step-.09*plant;
+  E_('spine',.26*step+.10*plant-.05*push,0,0);E_('chest',.10*step,0,0);E_('head',-.16*step,0,0);
+  E_('thighL',-.92*step-.18*push+.08*plant,0,.05*step);E_('shinL',.50*step+.30*push+.62*plant,0,0);
+  E_('footL',-.12*step,0,0);
+  E_('thighR',.52*step-.50*push-.08*plant,0,-.04*step);E_('shinR',.28*step+.65*push+.40*plant,0,0);
+  E_('armL',-.30*step+.22*push,0,.20*step);E_('armR',-.40*step+.26*push,0,-.20*step);
+  E_('foreL',-.30*step,0,0);E_('foreR',-.26*step,0,0);}
  if(h.hurt>0){const f=Math.sin(h.hurt/.35*PI);E_('spine',-.28*f,0,0);E_('head',-.2*f,0,0);}
  let fall=0;if(h.dead){fall=smooth(h.deadT/.9);E_('spine',.3*fall,0,0);E_('thighL',-.9*fall,0,0);E_('shinL',1.6*fall,0,0);E_('thighR',-.6*fall,0,0);E_('shinR',1.4*fall,0,0);hipOff[1]-=.72*fall;}
  if(h.ov)for(const k in h.ov){const v=h.ov[k];E[k]=[v[0],v[1],v[2]]}
@@ -691,7 +690,7 @@ function gainXP(v){S.xp+=Math.round(v*(1+stats().xp));let up=false;
  while(S.xp>=xpNext(S.level)){S.xp-=xpNext(S.level);S.level++;up=true;for(const[l,f]of LV_SK)if(S.level>=l)gainSkill('lv_'+f)}
  if(up){hero.hp=stats().hp;toast('لفل '+S.level+' · قوتك '+stats().pow);burst(hero.x,hero.y+1,hero.z,[1,.85,.4],50,4);save()}}
 // ---- state
-const DDUR=.45;const hero={x:0,y:0,z:8,yaw:PI,dvx:0,dvz:1,vx:0,vz:0,speed:0,phase:0,hp:100,atk:null,queued:false,dodge:0,dcd:0,hurt:0,dead:false,deadT:0,accLean:0,turnLean:0,buff:0,shield:0,inv:0,combat:0};
+const DDUR=.38;const hero={x:0,y:0,z:8,yaw:PI,dvx:0,dvz:1,vx:0,vz:0,speed:0,phase:0,hp:100,atk:null,queued:false,dodge:0,dcd:0,hurt:0,dead:false,deadT:0,accLean:0,turnLean:0,buff:0,shield:0,inv:0,combat:0};
 const cam={yaw:PI,pitch:.22,dist:4.6,eye:[0,3,12]};
 let foes=[],teles=[],shots=[],fx=[],parts=[],nums=[],relicObjs=[],time=0,paused=true,cds=[0,0,0,0],portal=null,shake=0;
 const keys={},stick={x:0,y:0};
@@ -744,7 +743,7 @@ function attack(){if(paused||hero.dead||hero.dodge>0)return;
 function dodge(){if(paused||hero.dead||hero.dodge>0||hero.dcd>0)return;
  let[ix,iz]=moveInput();const l=Math.hypot(ix,iz);
  if(l>.2){hero.yaw=Math.atan2(ix,iz);hero.dvx=ix/l;hero.dvz=iz/l}
- else{hero.dvx=-Math.sin(hero.yaw);hero.dvz=-Math.cos(hero.yaw)}
+ else{hero.dvx=Math.sin(hero.yaw);hero.dvz=Math.cos(hero.yaw)}
  hero.atk=null;hero.dodge=DDUR;hero.dcd=.70;hero.inv=Math.max(hero.inv,.40);burst(hero.x,hero.y+.2,hero.z,[.7,.6,.45],10,2)}
 function moveInput(){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
  f-=stick.y;r+=stick.x;const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);return[s*f-c*r,c*f+s*r]}
@@ -818,7 +817,7 @@ function updateHero(dt){const h=hero,st=stats();
  let tx=0,tz=0;if(!h.dead){[tx,tz]=moveInput()}
  const mag=Math.hypot(tx,tz),top=(keys.ShiftLeft?2.1:6.6)*(1+st.spd);tx*=top;tz*=top;
  if(h.atk){tx*=.12;tz*=.12}
- if(h.dodge>0){const t=1-h.dodge/DDUR,v=(12.4*Math.pow(Math.max(0,1-t),1.30)+.9);h.vx=(h.dvx||Math.sin(h.yaw))*v;h.vz=(h.dvz||Math.cos(h.yaw))*v;h.dodge=Math.max(0,h.dodge-dt)}
+ if(h.dodge>0){const t=1-h.dodge/DDUR,v=20.6*Math.pow(Math.max(0,1-t),1.55);h.vx=(h.dvx||Math.sin(h.yaw))*v;h.vz=(h.dvz||Math.cos(h.yaw))*v;h.dodge=Math.max(0,h.dodge-dt)}
  else{const ox=h.vx,oz=h.vz;h.vx=damp(h.vx,tx,9,dt);h.vz=damp(h.vz,tz,9,dt);
   const acc=((h.vx-ox)*Math.sin(h.yaw)+(h.vz-oz)*Math.cos(h.yaw))/Math.max(dt,.001);h.accLean=damp(h.accLean,clamp(acc*.009,-.2,.25),7,dt);
   if(mag>.08&&!h.atk&&!h.dead){const da=wrapA(Math.atan2(tx,tz)-h.yaw);h.yaw+=da*(1-Math.exp(-11*dt));h.turnLean=damp(h.turnLean,clamp(-da*.28*Math.min(1,h.speed/4),-.22,.22),7,dt)}else h.turnLean=damp(h.turnLean,0,7,dt)}
@@ -978,17 +977,22 @@ addEventListener('keydown',e=>{if(e.target.tagName=='TEXTAREA'||e.target.tagName
  if((e.code=='KeyM'||e.code=='Escape')&&!hero.dead){if(paused&&$('modal').dataset.kind=='menu')closeModal();else if(!paused)openModal('menu')}});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 let drag=null;
-cv.addEventListener('pointerdown',e=>{if(paused)return;
+// look-drag starts anywhere in the game view that is not a control, so a stray
+// overlay or a missed pointerup can never wedge it: the newest touch always wins
+function isCtl(t){return !!(t&&t.closest&&t.closest('input,textarea,select,#modal,#title,#stick,#nub'))}
+document.addEventListener('pointerdown',e=>{if(paused)return;
+ if(isCtl(e.target))return;
  if(e.pointerType=='mouse'){if(document.pointerLockElement==cv){if(e.button==0)attack();return;}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0,b:e.button}}
- else{setTouch(true);if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:99}}
- cv.setPointerCapture(e.pointerId)});
+ else{setTouch(true);drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:99}}
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}},true);
 function look(dx,dy,k){cam.yaw-=dx*k;cam.pitch=clamp(cam.pitch+dy*k,-.25,1.2)}
 addEventListener('pointermove',e=>{if(document.pointerLockElement==cv){look(e.movementX,e.movementY,.0026);return;}
  if(drag&&e.pointerId==drag.id){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);look(dx,dy,.0055)}});
 function endDrag(e){if(!drag||e.pointerId!=drag.id)return;
  if(e.type=='pointerup'&&e.pointerType=='mouse'&&drag.moved<6&&drag.b==0){attack();try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}}drag=null}
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+addEventListener('blur',()=>{drag=null});document.addEventListener('visibilitychange',()=>{if(document.hidden)drag=null});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!paused)cam.dist=clamp(cam.dist+e.deltaY*.004,2.6,8)},{passive:true});
 let stickId=null;const sb=$('stick'),nub=$('nub');
@@ -999,9 +1003,15 @@ function stickMove(e){const r=sb.getBoundingClientRect();let x=(e.clientX-r.left
 sb.addEventListener('pointerdown',e=>{setTouch(true);stickId=e.pointerId;sb.setPointerCapture(e.pointerId);stickMove(e)});
 sb.addEventListener('pointermove',e=>{if(e.pointerId==stickId)stickMove(e)});
 for(const t of['pointerup','pointercancel'])sb.addEventListener(t,e=>{if(e.pointerId==stickId){stickId=null;stick.x=stick.y=0;nub.style.transform=''}});
-const press=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
+function tapOn(el,fn){if(!el)return;el.addEventListener('pointerdown',e=>{e.preventDefault();
+ const x=e.clientX,y=e.clientY,pid=e.pointerId;
+ const up=ev=>{if(ev.pointerId!==pid)return;done();if(Math.hypot(ev.clientX-x,ev.clientY-y)<12)fn()};
+ const cl=()=>done();
+ function done(){removeEventListener('pointerup',up);removeEventListener('pointercancel',cl)}
+ addEventListener('pointerup',up);addEventListener('pointercancel',cl)})}
+const press=(id,fn)=>tapOn($(id),fn);
 press('bAtk',attack);press('bDodge',dodge);
-document.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();useSkill(+b.dataset.slot)}));
+document.querySelectorAll('[data-slot]').forEach(b=>tapOn(b,()=>useSkill(+b.dataset.slot)));
 $('act').onclick=interact;$('menuBtn').onclick=()=>{if(!paused)openModal('menu')};
 $('start').onclick=()=>{$('title').hidden=true;paused=false;if(touch){try{const p=document.documentElement.requestFullscreen();if(p)p.then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}}};
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
