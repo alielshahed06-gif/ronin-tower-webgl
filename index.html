@@ -191,13 +191,13 @@ function addChain(name,parent,pts,stiff,grav,rad){const ids=[];let par=parent;fo
  const c={ids,par:BI[parent],pts,stiff,grav,rad,x:pts.map(p=>p.slice()),o:pts.map(p=>p.slice())};CH.push(c);return c}
 const PONY=[],BANG=[],SKIRT=[],SLEEVE=[],SIDE=[];
 // high ponytail: tied near the crown, falling past the shoulders
-for(let k=0;k<7;k++){const a=(k-3)/3,pts=[],sx=a*.042,sz=-Math.abs(a)*.018;
+for(let k=0;k<7;k++){const a=(k-3)/3,pts=[],sx=a*.030,sz=-Math.abs(a)*.014;
  const path=[[sx*.4,1.842,-.052],[sx*.8,1.858,-.120],[sx,1.818,-.198],[sx,1.728,-.252],[sx,1.614,-.282],[sx,1.478,-.292],[sx,1.336,-.278],[sx,1.194,-.250]];
  PONY.push(addChain('pony'+k+'_','head',path.map(p=>[p[0],p[1],p[2]+sz]),.10,7,.025));}
 PONY.forEach((c,k)=>{if(k!=3)c.follow=PONY[3]});
 // loose bangs across the forehead, uneven on purpose
-for(let k=0;k<7;k++){const a=(k-3)*.30+(k%2?.04:-.035),s=Math.sin(a),c=Math.cos(a),l=[.074,.086,.079,.070,.082,.092,.073][k];
- BANG.push(addChain('bang'+k+'_','head',[[s*.086,1.828,c*.090],[s*.104,1.828-l*.55,c*.106],[s*.110,1.828-l,c*.112]],.42,0,.008));}
+for(let k=0;k<9;k++){const a=(k-4)*.255+(k%2?.05:-.03),s=Math.sin(a),c=Math.cos(a),l=[.058,.094,.072,.055,.088,.108,.064,.082,.070][k];
+ BANG.push(addChain('bang'+k+'_','head',[[s*.086,1.824,c*.090],[s*.100,1.824-l*.52,c*.104],[s*(.104+(k%3)*.006),1.824-l,c*.110]],.42,0,.006));}
 // long strands down the sides of the face
 for(const s of[1,-1])for(let k=0;k<2;k++){const x=s*(.086+k*.012),z=.014-k*.028;
  SIDE.push(addChain('side'+(s>0?'L':'R')+k,'head',[[x,1.796,z],[x*1.05,1.700,z+.014],[x*1.06,1.596,z+.022],[x*1.05,1.470,z+.010]],.55,0,.010));}
@@ -209,7 +209,7 @@ for(const[s,x]of[['L',1],['R',-1]])for(const z of[.062,-.062]){SLEEVE.push(addCh
 
 for(const[L,k,d]of[[PONY,10,7],[BANG,120,18],[SIDE,90,15],[SKIRT,16,7],[SLEEVE,15,6]])for(const c of L){c.stiff=k;c.damp=d}
 PONY[3].rad=.055;
-const C={skin:hex(0xf3dccb),skin2:hex(0xc4a29c),skin3:hex(0x8a6a63),hair:hex(0x151219),hair2:hex(0x272231),kim:hex(0x24222d),kim2:hex(0x1b1922),kim3:hex(0x33303d),sash:hex(0xd6cab0),cord:hex(0x2a2028),crest:hex(0xefe8d8),eye:hex(0x7fe0c4),eyeD:hex(0x123029),lash:hex(0x0b0910),steel:hex(0xdce8f0),steelD:hex(0x7c8c97),wood:hex(0x231a1a),tabi:hex(0xc6bdae),straw:hex(0x9a8154),band:hex(0xdad4c6),gold:hex(0xc9a86a),hak:hex(0x1b1922),belt:hex(0xd6cab0)};
+const C={skin:hex(0xf3dccb),skin2:hex(0xc4a29c),skin3:hex(0x8a6a63),hair:hex(0x151219),hair2:hex(0x272231),kim:hex(0x24222d),kim2:hex(0x1b1922),kim3:hex(0x33303d),sash:hex(0xd6cab0),cord:hex(0x2a2028),crest:hex(0xefe8d8),eye:hex(0x7fe0c4),eyeD:hex(0x123029),lash:hex(0x0b0910),steel:hex(0xdce8f0),steelD:hex(0x7c8c97),wood:hex(0x231a1a),tabi:hex(0xc6bdae),tabiD:hex(0x2b2833),sandal:hex(0x6a5637),soleTop:hex(0x1e1a16),straw:hex(0x9a8154),band:hex(0xdad4c6),gold:hex(0xc9a86a),hak:hex(0x1b1922),belt:hex(0xd6cab0)};
 // a flat band that follows a path across a surface
 function ribbon(g,pts,nrms,widths,col,bones){const N=pts.length,vs=[];
  for(let i=0;i<N;i++){const p=pts[i],n=nrms[i],t=i===0?vsub(pts[1],pts[0]):i===N-1?vsub(pts[N-1],pts[N-2]):vsub(pts[i+1],pts[i-1]);
@@ -222,6 +222,21 @@ function crescent(g,size,col){const segs=10,R=size,r=size*.80,cx=size*.36;
   const v0=g.vert([Math.cos(a)*R,Math.sin(a)*R,0],[0,0,1],col),v1=g.vert([Math.cos(b)*R,Math.sin(b)*R,0],[0,0,1],col),
         v2=g.vert([cx+Math.cos(a)*r,Math.sin(a)*r,0],[0,0,1],col),v3=g.vert([cx+Math.cos(b)*r,Math.sin(b)*r,0],[0,0,1],col);
   g.i.push(v0,v2,v1,v1,v2,v3)}}
+// hair dome: hugs the skull all the way round, hairline uneven instead of a cut line
+function hairDome(g,B){
+ const P=[[1.596,.068,.076],[1.630,.080,.089],[1.664,.089,.096],[1.700,.094,.100],[1.736,.096,.102],[1.772,.094,.100],[1.806,.088,.094],[1.832,.076,.082],[1.850,.056,.062],[1.861,.028,.032],[1.866,.006,.008]];
+ const prof=y=>{let i=0;while(i<P.length-2&&y>P[i+1][0])i++;const a=P[i],b=P[i+1],t=clamp((y-a[0])/(b[0]-a[0]),0,1);return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+ const TOP=1.866;
+ const hAt=a=>{const f=Math.cos(a);return 1.700+.100*Math.pow(Math.max(0,f),1.2)-.060*Math.pow(Math.max(0,-f),.8)+.010*Math.sin(a*5.7)+.007*Math.sin(a*11.3+1.1)};
+ const NA=46,NR=13,rows=[];g.bone(B('head'));
+ for(let j=0;j<=NR;j++){const v=j/NR,row=[];
+  for(let i=0;i<=NA;i++){const a=TAU*i/NA,h=hAt(a),y=h+(TOP-h)*Math.pow(v,.78),[rx,rz]=prof(y),
+    rip=1+.016*Math.sin(a*7.3+1.7)+.008*Math.sin(a*13.9);
+   const sx=rx*rip+.007,sz=rz*rip+.007;
+   row.push(g.vert([Math.sin(a)*sx,y,Math.cos(a)*sz],vnorm([Math.sin(a)/sx,.4*v*v,Math.cos(a)/sz]),C.hair))}
+  rows.push(row)}
+ for(let j=0;j<NR;j++)for(let i=0;i<NA;i++){const a=rows[j][i],b=rows[j][i+1],c=rows[j+1][i],d=rows[j+1][i+1];g.i.push(a,b,c,b,d,c)}
+}
 function buildHero(){const g=new Geo(),B=n=>BI[n];
  const ring=(x,y,z,rx,rz,a,b=null,t=0,col=null,gap=0)=>({c:[x,y,z],rx,rz,b:[B(a),b?B(b):0,t],col,gap});
  // ---------- body: tall and lean
@@ -233,7 +248,14 @@ function buildHero(){const g=new Geo(),B=n=>BI[n];
   const T='thigh'+s,S='shin'+s,F='foot'+s,A='arm'+s,E='fore'+s,H='hand'+s;
   g.mat=4;
   g.loft([ring(.082*x,1.00,0,.070,.080,T),ring(.088*x,.80,0,.072,.080,T),ring(.092*x,.62,0,.074,.082,T,S,.3),ring(.093*x,.50,0,.076,.084,T,S,.8),ring(.095*x,.32,0,.066,.074,S),ring(.098*x,.19,0,.044,.052,S),ring(.098*x,.12,0,.037,.043,S,F,.3)],14,C.kim2);
-  g.bone(B(F));g.ball(.098*x,.062,.046,.042,.040,.100,C.tabi,10,5);g.box(.098*x,.012,.038,.088,.023,.23,C.straw);
+  g.bone(B(F));
+  // dark tabi foot, tapered from ankle to toes
+  g.loft([ring(.098*x,.112,.002,.034,.040,F),ring(.098*x,.078,.006,.039,.049,F),ring(.099*x,.048,.018,.041,.055,F),ring(.099*x,.026,.044,.038,.048,F),ring(.099*x,.018,.076,.030,.030,F)],10,C.tabiD);
+  // zori: dark sole with a thin straw edge and a thong strap
+  g.box(.099*x,.006,.048,.070,.009,.214,C.sandal);
+  g.box(.099*x,.013,.048,.058,.003,.202,C.soleTop);
+  g.box(.099*x,.030,.016,.010,.011,.052,C.cord);
+  g.box(.099*x,.030,.044,.060,.009,.011,C.cord);
   g.mat=4;g.bone(B(A),B('clav'+s),.3);
   g.loft([ring(.132*x,1.472,0,.052,.058,'clav'+s,A,.4),ring(.144*x,1.38,0,.056,.062,A),ring(.152*x,1.25,0,.050,.056,A,E,.55),ring(.158*x,1.16,0,.042,.048,E)],12,C.kim);
   g.mat=3;g.bone(B(E),B(A),.4);
@@ -311,25 +333,29 @@ function buildHero(){const g=new Geo(),B=n=>BI[n];
  patch(0,1.6635,.0100,.0022,0,C.skin3,6,.0022);
  // ---------- hair
  g.mat=1;
- const cap=[[1.650,.079,.086,-.012,1.34],[1.690,.088,.095,-.014,1.26],[1.726,.092,.099,-.016,1.12],[1.760,.091,.098,-.018,.94],[1.790,.087,.094,-.020,.74],[1.816,.078,.085,-.022,.52],[1.836,.062,.068,-.024,.30],[1.850,.036,.042,-.026,.12],[1.856,.012,.014,-.026,0]];
- g.loft(cap.map(q=>({c:[0,q[0],q[3]],rx:q[1],rz:q[2],b:[B('head'),0,0],gap:q[4]})),26,C.hair,false);
- const LK=[[-2.72,.020,.95],[-2.28,.030,1.06],[-1.90,.022,.92],[-1.54,.034,1.00],[-1.22,.024,.88],[1.22,.026,.90],[1.54,.032,1.02],[1.90,.021,.94],[2.28,.030,1.05],[2.72,.019,.96]];
+ hairDome(g,B);
+ const LK=[[-2.72,.011,.95],[-2.34,.017,1.06],[-1.98,.013,.92],[-1.62,.019,1.00],[-1.26,.014,.88],[-.92,.016,.96],[.92,.015,.93],[1.26,.012,.90],[1.62,.018,1.02],[1.98,.012,.94],[2.34,.016,1.05],[2.72,.010,.96]];
  for(const[a,w,ln]of LK){const s=Math.sin(a),c=Math.cos(a),bb=[B('head'),0,0],yy=1.664-(1-ln)*.06;
-  const P=[[s*.030,1.848,c*.034],[s*.070,1.800,c*.078],[s*.092,1.740,c*.100],[s*.096,yy,c*.104]];
-  g.loft([{c:P[0],rx:w*.7,rz:w*.45,b:bb},{c:P[1],rx:w,rz:w*.62,b:bb},{c:P[2],rx:w*.9,rz:w*.58,b:bb},{c:P[3],rx:w*.3,rz:w*.22,b:bb}],7,Math.abs(a)>2?C.hair2:C.hair);}
+  const P=[[s*.028,1.834,c*.030],[s*.066,1.796,c*.074],[s*.090,1.740,c*.098],[s*.094,yy,c*.102]];
+  g.loft([{c:P[0],rx:w*.7,rz:w*.45,b:bb},{c:P[1],rx:w,rz:w*.62,b:bb},{c:P[2],rx:w*.8,rz:w*.52,b:bb},{c:P[3],rx:w*.18,rz:w*.14,b:bb}],6,Math.abs(a)>2?C.hair2:C.hair);}
  g.ball(0,1.834,-.050,.058,.050,.056,C.hair,12,6);
- g.loft([{c:[0,1.818,-.046],rx:.046,rz:.046,b:[B('head'),0,0]},{c:[0,1.846,-.046],rx:.046,rz:.046,b:[B('head'),0,0]}],10,C.cord,false);
+ g.loft([{c:[0,1.812,-.048],rx:.040,rz:.040,b:[B('head'),0,0]},{c:[0,1.838,-.048],rx:.040,rz:.040,b:[B('head'),0,0]}],10,C.cord,false);
  for(const c of PONY){const n=c.pts.length,R2=[];for(let j=0;j<n;j++){const t=j/(n-1),r=.042*(1-t*.45)*Math.sin(.62+t*2.05)+.006;
   R2.push({c:c.pts[j],rx:r*1.25,rz:r*.90,b:[c.ids[Math.min(j,n-2)],c.ids[Math.max(0,Math.min(j-1,n-2))],j>0&&j<n-1?.5:0]})}g.loft(R2,9,C.hair);}
- for(const c of BANG){const R2=c.pts.map((p,j)=>({c:p,rx:[.044,.037,.006][j],rz:[.020,.016,.005][j],b:[c.ids[Math.min(j,1)],0,0]}));g.loft(R2,8,C.hair);}
+ for(const c of BANG){const R2=c.pts.map((p,j)=>({c:p,rx:[.017,.014,.0022][j],rz:[.011,.009,.002][j],b:[c.ids[Math.min(j,1)],0,0]}));g.loft(R2,7,C.hair);}
  for(const c of SIDE){const R2=c.pts.map((p,j)=>({c:p,rx:[.013,.012,.010,.004][j],rz:[.019,.018,.015,.006][j],b:[c.ids[Math.min(j,2)],0,0]}));g.loft(R2,6,C.hair);}
  // ---------- katana
  g.mat=4;g.bone(B('sword'));const sx=-.176,sy=.87;
  g.box(sx,sy,-.085,.026,.032,.17,C.cord);
  for(let k=0;k<7;k++)g.box(sx,sy,-.158+k*.023,.029,.035,.010,k%2?C.kim3:C.cord);
  g.mat=2;g.M=mTRS([sx,sy,.012],0,1,PI/2);g.cyl(0,0,0,.040,.040,.011,12,C.steelD);g.M=null;
- for(let k=0;k<18;k++){const t=k/18,t2=(k+1)/18,zc=.028+t*.70,dz=.70/18,y0=.058*t*t,y1=.058*t2*t2,pitch=Math.atan2(y1-y0,dz),w=.036-t*.013;
-  g.M=mTRS([sx,sy+(y0+y1)/2,zc+dz/2],0,1,pitch);g.box(0,0,0,w,.011,dz*2.4,C.steel);g.box(0,-w*.34,0,w*.22,.012,dz*2.4,hex(0xffffff));g.M=null}
+ {const N=13,rings=[],NN=[[-1,0,0],[0,1,0],[1,0,0],[0,-1,0]];
+  for(let k=0;k<N;k++){const t=k/(N-1),zc=.028+t*.70,yc=sy+.058*t*t,w=.034-t*.016,th=.0105-t*.0045;
+   const c=[[-w,0],[0,th],[w,0],[0,-th]];
+   rings.push(c.map((q,qi)=>g.vert([sx+q[0],yc+q[1],zc],NN[qi],C.steel)))}
+  for(let k=0;k<N-1;k++)for(let q=0;q<4;q++){const q2=(q+1)%4,a=rings[k][q],b=rings[k][q2],c=rings[k+1][q],d=rings[k+1][q2];g.i.push(a,b,c,b,d,c)}
+  const tp=g.vert([sx,sy+.058,.028+.715],[0,1,0],C.steel),L=rings[N-1];
+  for(let q=0;q<4;q++)g.i.push(L[q],L[(q+1)%4],tp)}
  g.mat=4;g.bone(B('saya'));g.M=mQ(qeuler(-.42,0,0),[.15,1.04,.06]);
  for(let k=0;k<10;k++){const t=(k+.5)/10;g.box(0,-.045*t*t,.1-t*.84,.03,.045,.09,C.kim2)}g.M=null;
  return g.mesh();}
@@ -476,7 +502,7 @@ const RELICS=[
  {n:'مروحة توموي',x:72,z:117,d:'سكيل: عاصفة المروحة',r:{skill:'relic_fan'}},{n:'درع يوكيمورا',x:104,z:-101,d:'ضرر أقل 20%',r:{def:.2}},
  {n:'كأس نوبوناغا',x:-30,z:61,d:'تبريد السكيلز أسرع 25%',r:{cd:.25}},{n:'ختم أول رونين',x:-108,z:-112,d:'قوة +250',r:{pow:250}}];
 function buildForest(){const w=new World(),R=RNG(42);w.radius=152;w.h=hillF;w.floor=0;
- const gg=new Geo();ground(gg,hillF,R,180,3,[hex(0x4a3a30),hex(0x3c3029),hex(0x4b4a2c)]);w.items.push({m:gg.mesh(),out:0,always:1});
+ const gg=new Geo();ground(gg,hillF,R,180,3,[hex(0x1a1310),hex(0x120e0b),hex(0x191710)]);w.items.push({m:gg.mesh(),out:0,always:1});
  const taken=[[0,0,13],[0,-112,24],[52,38,11],[-70,-18,12],[30,100,10]];for(const r of RELICS)taken.push([r.x,r.z,3.5]);
  for(const[x,z]of[[52,38],[-70,-18],[30,100]]){const y=hillF(x,z),g=w.chunk(x,z);shrine(g,x,y,z,6,5,R);for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++)if(Math.abs(i)==3||Math.abs(j)==2)w.solid(x+i*1.25,z+j*1.45,1);else w.solid(x+i*1.2,z+j,1.3);
   for(const s of[-1,1]){w.solid(x+s*5.5,z+6,lantern(g,x+s*5.5,hillF(x+s*5.5,z+6),z+6))}
@@ -553,7 +579,7 @@ const SEASON={'ربيع':[330,'بتلات'],'صيف':[38,'يراعات'],'خري
 function theme(n){const i=n-1,[name,season]=FL[i],h=(i*137.5)%360,s=SEASON[season];
  let wx=s[1];if(/جمر|فرن|بركان|كبريت|شمعة|دم/.test(name))wx='جمر';else if(/مطر|عاصفة|صواعق|مستنقع|غرقى|نهر/.test(name))wx='مطر';else if(/رماد|عظام|صمت|قبور|جبانة/.test(name))wx='رماد';
  const night=i%3==2;return{n,name,season,wx,set:i%10,h,night,
-  gc:[hsl(h,.28,season=='شتاء'?.78:.4),hsl(h+25,.3,season=='شتاء'?.68:.31),hsl(h-30,.34,season=='شتاء'?.86:.46)],
+  gc:[hsl(h,.28,season=='شتاء'?.26:.15),hsl(h+25,.3,season=='شتاء'?.21:.11),hsl(h-30,.34,season=='شتاء'?.30:.18)],
   top:night?hsl(h+200,.5,.09):hsl(h+190,.42,.45),hor:night?hsl(h+160,.4,.24):hsl(h+40,.6,.72),sun:night?hsl(h,.2,.92):hsl(h+30,.9,.7),a:hsl(h+80,.55,.45),b:hsl(h+150,.5,.6)}}
 function buildFloor(n){const t=theme(n),w=new World(),R=RNG(n*991);w.radius=34;w.floor=n;w.t=t;w.h=(x,z)=>.55*Math.sin(x*.12+n)*Math.cos(z*.1)*smooth((Math.hypot(x,z)-6)/12);
  const gg=new Geo();ground(gg,w.h,R,75,2.5,t.gc);w.items.push({m:gg.mesh(),out:0,always:1});
