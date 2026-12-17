@@ -88,7 +88,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=12;
+const BUILD=13;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -542,6 +542,8 @@ const RELICS=[
  {n:'نصل كوجيرو المكسور',x:131,z:-38,d:'قوة +90',r:{pow:90}},{n:'مسبحة بنكي',x:-137,z:-41,d:'أقصى دم +900',r:{hp:900}},
  {n:'مروحة توموي',x:72,z:117,d:'سكيل: عاصفة المروحة',r:{skill:'relic_fan'}},{n:'درع يوكيمورا',x:104,z:-101,d:'ضرر أقل 20%',r:{def:.2}},
  {n:'كأس نوبوناغا',x:-30,z:61,d:'تبريد السكيلز أسرع 25%',r:{cd:.25}},{n:'ختم أول رونين',x:-108,z:-112,d:'قوة +250',r:{pow:250}}];
+// no relic may sit outside the walkable radius (forest 152): pull any stragglers in with an 8m margin
+for(const r of RELICS){const d=Math.hypot(r.x,r.z),lim=144;if(d>lim){r.x*=lim/d;r.z*=lim/d}}
 function buildForest(){const w=new World(),R=RNG(42);w.radius=152;w.h=hillF;w.floor=0;
  const gg=new Geo();ground(gg,hillF,R,180,3,[hex(0x1a1310),hex(0x120e0b),hex(0x191710)]);w.items.push({m:gg.mesh(),out:0,always:1});
  const taken=[[0,0,13],[0,-112,24],[52,38,11],[-70,-18,12],[30,100,10]];for(const r of RELICS)taken.push([r.x,r.z,3.5]);
@@ -732,7 +734,7 @@ function floorCleared(){const n=world.floor;S.cleared[n]=1;gainSkill('fl_'+n);sa
 function place(x,z,yaw){hero.x=x;hero.z=z;hero.y=world.h(x,z);hero.yaw=yaw;hero.vx=hero.vz=0;cam.yaw=yaw;springReset=true}
 function enterForest(atDoor){clearFoes();if(world)world.free();world=buildForest();portal=null;spawnForest();
  for(const p of relicObjs)p.m.free();relicObjs=[];
- for(const r of RELICS)if(!S.relics[r.n]){const g=new Geo();g.ball(0,0,0,.2,.32,.2,hex(0xffe9a0),6,4);g.loft([{c:[0,-.5,0],rx:.34,rz:.34},{c:[0,-.42,0],rx:.34,rz:.34}],12,hex(0xffc34d));relicObjs.push({r,m:g.mesh()})}
+ for(const r of RELICS)if(!S.relics[r.n]){const dd=Math.hypot(r.x,r.z),lm=world.radius-8;if(dd>lm){r.x*=lm/dd;r.z*=lm/dd}const g=new Geo();g.ball(0,0,0,.2,.32,.2,hex(0xffe9a0),6,4);g.loft([{c:[0,-.5,0],rx:.34,rz:.34},{c:[0,-.42,0],rx:.34,rz:.34}],12,hex(0xffc34d));relicObjs.push({r,m:g.mesh()})}
  if(atDoor)place(0,world.door.z+4,0);else place(0,8,PI);$('boss').hidden=true}
 function enterFloor(n){closeModal();clearFoes();world.free();for(const p of relicObjs)p.m.free();relicObjs=[];world=buildFloor(n);portal=null;spawnFloor(n);place(0,28,PI);
  hero.dead=false;hero.hp=stats().hp;toast('الطابق '+n+' · '+world.t.name+' · '+world.t.season+' · '+world.t.wx)}
@@ -740,11 +742,13 @@ function enterFloor(n){closeModal();clearFoes();world.free();for(const p of reli
 function attack(){if(paused||hero.dead||hero.dodge>0)return;
  if(hero.atk){if(hero.atk.t>ATK[hero.atk.i].dur*.3)hero.queued=true;return}
  hero.atk={i:0,t:0,yaw:hero.yaw,hit:new Set(),trail:[]};hero.queued=false}
-function dodge(){if(paused||hero.dead||hero.dodge>0||hero.dcd>0)return;
+function dodge(){if(paused||hero.dead)return;
+ if(hero.dodge>0){hero.dq=1;return}
+ if(hero.dcd>0){hero.dq=1;return}
  let[ix,iz]=moveInput();const l=Math.hypot(ix,iz);
  if(l>.2){hero.yaw=Math.atan2(ix,iz);hero.dvx=ix/l;hero.dvz=iz/l}
  else{hero.dvx=Math.sin(hero.yaw);hero.dvz=Math.cos(hero.yaw)}
- hero.atk=null;hero.dodge=DDUR;hero.dcd=.70;hero.inv=Math.max(hero.inv,.40);burst(hero.x,hero.y+.2,hero.z,[.7,.6,.45],10,2)}
+ hero.atk=null;hero.dodge=DDUR;hero.dcd=.40;hero.inv=Math.max(hero.inv,.40);burst(hero.x,hero.y+.2,hero.z,[.7,.6,.45],10,2)}
 function moveInput(){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
  f-=stick.y;r+=stick.x;const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);return[s*f-c*r,c*f+s*r]}
 function useSkill(i){if(paused||hero.dead||cds[i]>0)return;const k=SK[S.slots[i]];if(!k)return;
@@ -817,7 +821,8 @@ function updateHero(dt){const h=hero,st=stats();
  let tx=0,tz=0;if(!h.dead){[tx,tz]=moveInput()}
  const mag=Math.hypot(tx,tz),top=(keys.ShiftLeft?2.1:6.6)*(1+st.spd);tx*=top;tz*=top;
  if(h.atk){tx*=.12;tz*=.12}
- if(h.dodge>0){const t=1-h.dodge/DDUR,v=20.6*Math.pow(Math.max(0,1-t),1.55);h.vx=(h.dvx||Math.sin(h.yaw))*v;h.vz=(h.dvz||Math.cos(h.yaw))*v;h.dodge=Math.max(0,h.dodge-dt)}
+ if(h.dq&&h.dodge<=0&&h.dcd<=0){h.dq=0;dodge()}
+ if(h.dodge>0){const t=1-h.dodge/DDUR,v=25.8*Math.pow(Math.max(0,1-t),1.55);h.vx=(h.dvx||Math.sin(h.yaw))*v;h.vz=(h.dvz||Math.cos(h.yaw))*v;h.dodge=Math.max(0,h.dodge-dt)}
  else{const ox=h.vx,oz=h.vz;h.vx=damp(h.vx,tx,9,dt);h.vz=damp(h.vz,tz,9,dt);
   const acc=((h.vx-ox)*Math.sin(h.yaw)+(h.vz-oz)*Math.cos(h.yaw))/Math.max(dt,.001);h.accLean=damp(h.accLean,clamp(acc*.009,-.2,.25),7,dt);
   if(mag>.08&&!h.atk&&!h.dead){const da=wrapA(Math.atan2(tx,tz)-h.yaw);h.yaw+=da*(1-Math.exp(-11*dt));h.turnLean=damp(h.turnLean,clamp(-da*.28*Math.min(1,h.speed/4),-.22,.22),7,dt)}else h.turnLean=damp(h.turnLean,0,7,dt)}
@@ -836,7 +841,7 @@ function updateHero(dt){const h=hero,st=stats();
  for(let i=relicObjs.length-1;i>=0;i--){const o=relicObjs[i];if(!h.dead&&Math.hypot(h.x-o.r.x,h.z-o.r.z)<1.6){S.relics[o.r.n]=1;relicObjs.splice(i,1);o.m.free();
   burst(o.r.x,h.y+1,o.r.z,[1,.85,.3],70,5);if(o.r.r.skill)gainSkill(o.r.r.skill);if(o.r.r.hp)h.hp=stats().hp;toast('لقيت أثر: '+o.r.n+' · '+o.r.d);save()}}}
 // ================= render loop, camera, input, UI
-const heroMesh=buildHero();
+const heroMesh=buildHero();const HS=1.07;
 function unit(f){const g=new Geo();f(g);return g.mesh()}
 const flat=(f)=>unit(g=>f(g,(x,z)=>g.vert([x,0,z],[0,0,0],[1,1,1])));
 const DISC=flat((g,V)=>{const c=V(0,0);for(let j=0;j<=40;j++)V(Math.sin(j/40*TAU),Math.cos(j/40*TAU));for(let j=1;j<=40;j++)g.i.push(c,j,j+1)});
@@ -891,7 +896,7 @@ function render(dt){resize();updateEnv();updateCam(dt);
   const kd=vnorm(vadd(vadd(vscl(rt,.42),vscl(tc,.52)),[0,.86,0])),fd=vnorm(vadd(vadd(vscl(rt,-.62),vscl(tc,.44)),[0,.16,0])),rd=vnorm(vadd(vscl(tc,-.75),[0,.42,0]));
   gl.uniform3fv(P.u.uKey,kd);gl.uniform3fv(P.u.uKeyC,[1,.95,.88]);gl.uniform3fv(P.u.uFill,fd);gl.uniform3fv(P.u.uFillC,[.20,.26,.46]);
   gl.uniform3fv(P.u.uRim,rd);gl.uniform3fv(P.u.uRimC,[.62,.76,1]);
-  draw(heroMesh,ID,1.7,hero.inv>0&&hero.hurt>0?[1,.3,.25,.35]:hero.buff>0?[1,.25,.1,.18]:null,1,0,1);
+  draw(heroMesh,mmul(mTRS([hero.x,hero.y,hero.z],0,HS),mTRS([-hero.x,-hero.y,-hero.z],0,1)),1.7,hero.inv>0&&hero.hurt>0?[1,.3,.25,.35]:hero.buff>0?[1,.25,.1,.18]:null,1,0,1);
   gl.uniform3fv(P.u.uKey,env.key);gl.uniform3fv(P.u.uKeyC,env.keyC);gl.uniform3fv(P.u.uFill,env.fill);gl.uniform3fv(P.u.uFillC,env.fillC);gl.uniform3fv(P.u.uRim,env.rim);gl.uniform3fv(P.u.uRimC,env.rimC);}
  for(const o of relicObjs){const d=Math.hypot(o.r.x-hero.x,o.r.z-hero.z);if(d<28)draw(o.m,mTRS([o.r.x,hillF(o.r.x,o.r.z)+1+Math.sin(time*2)*.15,o.r.z],time*1.5,1),1.5,null,1,1)}
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
