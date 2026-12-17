@@ -88,7 +88,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=17;
+const BUILD=18;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -446,6 +446,17 @@ function animateHero(h,dt,time){
   E_('armL',(sw*.62*(1-run)+(.34+sw*.22)*run)*w,0,.10*run*w);E_('foreL',(-.22*(1-run)-.42*run)*w,0,0);
   E_('armR',(-sw*.40*(1-run)+(.30-sw*.16)*run)*w,0,-.13*run*w);E_('foreR',(-.10-.22*run)*w,0,0);E_('handR',(.30+.30*run)*w,0,0);}
  E_('spine',h.accLean*.5,0,h.turnLean*.5);E_('hips',h.accLean*.3,0,h.turnLean*.5);
+ // weight cues: anticipation on a standing start, settle on a stop
+ const EA=(n,x,y,z)=>{const e=E[n]||(E[n]=[0,0,0]);e[0]+=x;e[1]+=y;e[2]+=z};
+ const pv=h._pv===undefined?sp:h._pv;h._pv=sp;
+ if(pv<.5&&sp>=.5)h._antT=.20;else if(h._antT>0)h._antT=Math.max(0,h._antT-dt);
+ if(pv>1.2&&sp<.4)h._setT=.30;else if(h._setT>0)h._setT=Math.max(0,h._setT-dt);
+ if(h._antT>0){const k=Math.sin((1-h._antT/.20)*PI);
+  hipOff[1]-=.055*k;EA('spine',.13*k,0,0);EA('hips',.07*k,0,0);EA('head',-.11*k,0,0);
+  EA('armL',-.26*k,0,.05*k);EA('armR',-.30*k,0,-.05*k);EA('thighL',-.10*k,0,0);EA('thighR',-.10*k,0,0);
+  EA('shinL',.14*k,0,0);EA('shinR',.14*k,0,0);}
+ if(h._setT>0){const k=Math.sin((1-h._setT/.30)*PI);
+  hipOff[1]-=.032*k;EA('spine',-.11*k,0,0);EA('head',.09*k,0,0);EA('armL',.12*k,0,0);EA('armR',.12*k,0,0);}
  let dodgeSpin=0;
  if(h.atk){const a=ATK[h.atk.i],t=h.atk.t/a.dur,o=samplePose(a.k,t,{}),base={};
   for(const key in o){base[key]=(E[key]||[0,0,0]).slice()}
@@ -645,7 +656,7 @@ function buildFloor(n){const t=theme(n),w=new World(),R=RNG(n*991);w.radius=34;w
 // ---- creature meshes: rigid parts {m,p:pivot,k:animation kind}
 const BODIES=['oni','wolf','spirit','spider','golem'];
 function buildCreature(kind,c1,c2,boss,seed=1){const parts=[],R=RNG(seed),dark=hex(0x171219),eye=hex(0xfff0a0),bone=hex(0xf2e6cf),claw=hex(0x2a2329);
- const part=(p,k,f,ph=0,gl=0)=>{const g=new Geo();f(g);parts.push({m:g.mesh(),p,k,ph,gl})};
+ const part=(p,k,f,ph=0,gl=0,ow=0)=>{const g=new Geo();f(g);parts.push({m:g.mesh(),p,k,ph,gl,ow})};
  const horns=(g,y,z,s,n,col)=>{for(let i=0;i<n;i++){const x=(i-(n-1)/2)*s*.62;g.M=mTRS([x,y,z],0,1,-.18,-x*1.5);
    g.loft([{c:[0,0,0],rx:s*.19,rz:s*.19},{c:[0,s*.55,0],rx:s*.12,rz:s*.12},{c:[0,s*(boss?1.5:1.05),0],rx:.008,rz:.008}],6,col||bone);g.M=null}};
  const eyes=(g,y,z,s)=>{for(const x of[-s,s]){g.ball(x,y,z,.052,.038,.042,eye,7,3);g.ball(x*1.02,y+.004,z+.03,.021,.019,.016,hex(0x2a1200),6,3)}};
@@ -660,7 +671,8 @@ function buildCreature(kind,c1,c2,boss,seed=1){const parts=[],R=RNG(seed),dark=h
    g.ball(0,.20,-.06,.13,.10,.26,c2);                                    // spine ridge
    for(let k=0;k<6;k++){g.M=mTRS([0,.22-k*.055,-.02-k*.13],0,1,-.5);
     g.loft([{c:[0,0,0],rx:.055,rz:.04},{c:[0,.16,0],rx:.004,rz:.004}],4,c2);g.M=null}
-   for(const s2 of[-1,1]){g.ball(s2*.20,.06,.30,.07,.13,.10,c2)}});      // shoulder blades
+   for(const s2 of[-1,1]){g.ball(s2*.20,.06,.30,.07,.13,.10,c2)}
+   fur(g,.24,.46,.42,c2,7,.30);fur(g,.20,-.30,.30,c2,5,.17)});   // mane + haunch ruff
   part([0,.84,.46],'head',g=>{
    g.M=mTRS([0,-.06,-.12],0,1,-.7);g.loft([{c:[0,0,0],rx:.145,rz:.15},{c:[0,.20,0],rx:.115,rz:.12}],8,c1);g.M=null;
    g.ball(0,.13,.16,.15,.145,.165,c1);                                   // skull
@@ -684,7 +696,11 @@ function buildCreature(kind,c1,c2,boss,seed=1){const parts=[],R=RNG(seed),dark=h
  else if(kind=='oni'||kind=='golem'){const G=kind=='golem',W=G?1.28:1;
   part([0,.92,0],'body',g=>{g.ball(0,.22,0,.34*W,.42,.25*W,c1);g.ball(0,-.10,0,.30*W,.30,.24*W,c1);
    g.box(0,-.30,0,.60*W,.30,.42*W,c2);                                   // belt
-   for(const s2 of[-1,1]){g.ball(s2*.26*W,.40,.02,.15,.19,.16,c2)}});    // shoulders
+   for(let k=0;k<6;k++){const a=k/6*TAU;g.M=mTRS([Math.sin(a)*.27*W,-.36,Math.cos(a)*.21*W],a,1,.14);
+    g.box(0,-.17,0,.17,.36,.05,k%2?c2:dark);g.M=null}
+   for(const s2 of[-1,1]){g.ball(s2*.26*W,.40,.02,.15,.19,.16,c2);
+    for(let k=0;k<2;k++){g.M=mTRS([s2*.28*W,.50+k*.02,-.06+k*.09],0,1,-.5,0);
+     g.loft([{c:[0,0,0],rx:.05,rz:.05},{c:[0,.20,0],rx:.004,rz:.004}],4,G?hex(0x8d9a6a):bone);g.M=null}}});
   part([0,1.56,0],'head',g=>{g.ball(0,.12,0,.285,.30,.27,c1);g.ball(0,-.04,.04,.245,.14,.23,c2);
    eyes(g,.175,.245,.112);g.box(0,-.02,.25,.19,.06,.06,dark);
    horns(g,.36,.03,.26,boss?4:2,G?hex(0x8d9a6a):bone);fur(g,-.17,0,.58,c2,5,.15)});
@@ -701,6 +717,8 @@ function buildCreature(kind,c1,c2,boss,seed=1){const parts=[],R=RNG(seed),dark=h
    {c:[0,-.20,0],rx:.44,rz:.40},{c:[0,.18,0],rx:.40,rz:.36},{c:[0,.46,0],rx:.26,rz:.24},{c:[0,.60,0],rx:.07,rz:.07}],12,c1);
    g.ball(0,.26,.30,.10,.12,.06,c2);eyes(g,.30,.31,.075);teeth(g,.16,.32,4,.035,false);
    horns(g,.52,.02,.20,boss?4:2,c2);
+   for(let k=0;k<6;k++){const a=k/6*TAU;g.M=mTRS([Math.sin(a)*.30,-.34,Math.cos(a)*.24],a,1,.2);
+    g.box(0,-.26,0,.11,.52,.03,c1);g.M=null}
    for(const s2 of[-1,1]){g.M=mTRS([s2*.40,.05,0],0,1,.9);g.loft([{c:[0,0,0],rx:.09,rz:.07},{c:[0,.34,0],rx:.05,rz:.04},{c:[0,.62,0],rx:.01,rz:.01}],6,c1);g.M=null}});
   part([0,1.34,0],'jaw',g=>{g.box(0,-.05,.30,.12,.05,.09,c2);teeth(g,-.02,.33,3,.035,true)});
   for(let k=0;k<(boss?6:3);k++)part([0,1.40,0],'orbit',g=>{g.ball(.95,0,0,.13,.19,.13,c2,7,4)},k*TAU/(boss?6:3),1)}
@@ -709,12 +727,13 @@ function buildCreature(kind,c1,c2,boss,seed=1){const parts=[],R=RNG(seed),dark=h
    for(let k=0;k<3;k++)eyes(g,.10+k*.09,.56-k*.03,.075+k*.035);
    horns(g,.30,.26,.22,boss?4:2,c2);fur(g,.30,-.10,.5,c2,6,.28);
    for(const s2 of[-1,1]){g.M=mTRS([s2*.13,-.06,.52],0,1,2.5);g.loft([{c:[0,0,0],rx:.055,rz:.055},{c:[0,.34,0],rx:.01,rz:.01}],5,dark);g.M=null}});
-  part([0,.62,.46],'jaw',g=>{g.box(0,-.10,.16,.30,.09,.26,c2);teeth(g,-.045,.26,6,.05,true)});
+  part([0,.62,.46],'jaw',g=>{g.box(0,-.10,.16,.30,.09,.26,c2);teeth(g,-.045,.26,6,.05,true);
+   for(const s2 of[-1,1]){g.M=mTRS([s2*.105,-.13,.30],0,1,PI*1.12,0);g.loft([{c:[0,0,0],rx:.05,rz:.05},{c:[0,.17,0],rx:.006,rz:.006}],5,dark);g.M=null}});
   for(let k=0;k<8;k++){const s2=k<4?-1:1,j=k%4,z0=.34-j*.24,spread=1+j*.22;
    part([0,0,0],'sleg',g=>{g.loft([{c:[s2*.16,.62,z0],rx:.075,rz:.075},{c:[s2*.30,.70,z0],rx:.062,rz:.062},
     {c:[s2*.58*spread,.78,z0],rx:.05,rz:.05},{c:[s2*.86*spread,.30,z0],rx:.036,rz:.036},
     {c:[s2*.96*spread,.02,z0],rx:.012,rz:.012}],6,c2);
-    for(let t=0;t<3;t++){g.M=mTRS([s2*(.30+t*.22)*spread,.62-t*.10,z0],0,1,0);g.box(0,0,0,.03,.10,.03,dark);g.M=null}},(j%2?1:-1)*s2)}}
+    for(let t=0;t<3;t++){g.M=mTRS([s2*(.30+t*.22)*spread,.62-t*.10,z0],0,1,0);g.box(0,0,0,.03,.10,.03,dark);g.M=null}},(j%2?1:-1)*s2,0,1.0)}}
  return parts}
 // ================= GAME
 const $=id=>document.getElementById(id);
@@ -941,7 +960,7 @@ function drawFoe(f){if(f.dying>1.3)return;if(Math.hypot(f.x-hero.x,f.z-hero.z)>7
   case'body':dy=Math.sin(tt*2)*.022+.05*str;rx=-.12*wind+.28*str;break;case'head':dy=Math.sin(tt*2)*.03;rx=-.34*wind+.44*str+Math.sin(tt)*.05*(1-Math.min(1,wind+str));break;
   case'tail':ry=Math.sin(tt*3)*.45;break;case'float':dy=Math.sin(tt*2.2)*.16;rx=-.45*wind+.08+.30*str;break;
   case'orbit':ry=p.ph+tt*(wind?5:1.5);dy=Math.sin(tt*3+p.ph)*.2;break;case'sleg':rz=Math.max(0,Math.sin(w+(p.ph>0?0:PI)))*.3*(p.p[0]<0?-1:1);break;}
-  const L=mQ(qeuler(rx,ry,rz),[p.p[0],p.p[1]+dy,p.p[2]]);draw(p.m,mmul(root,L),p.gl?1.1:2.2,tint,1,p.gl?1:0)}}
+  const L=mQ(qeuler(rx,ry,rz),[p.p[0],p.p[1]+dy,p.p[2]]);draw(p.m,mmul(root,L),p.ow||(p.gl?1.1:2.2),tint,1,p.gl?1:0)}}
 // ---- instanced grass: one blade mesh, one draw call, rebuilt around the player
 const GRASS=progN(`in vec3 aP;in float aC;in vec4 iA;in vec4 iB;
 uniform mat4 uVP;uniform vec3 uEye,uFwd,uFog;uniform float uT,uMaxD;uniform vec2 uC;uniform vec4 uFade;out vec3 vC;out float vD;
