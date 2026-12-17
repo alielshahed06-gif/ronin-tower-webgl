@@ -86,7 +86,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=5;
+const BUILD=6;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -650,7 +650,7 @@ function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){if
 const FAM={wave:['هلال','موجة قاطعة قدامك',4,2.5],nova:['دوامة','ضربة لكل اللي حواليك',7,3],dash:['وميض','اندفاع يقطع كل اللي في طريقك',6,3.5],heal:['نَفَس','يرجع 40% من دمك',16,0],chain:['برق','صاعقة تنط بين 5 أعداء',9,3],buff:['غضب','ضررك ×2 لمدة 8 ثواني',22,0],rain:['مطر نصال','نصال تنزل على أقرب 6 أعداء',11,4],freeze:['قيد','يجمّد اللي حواليك',14,1.5],pull:['دوّامة جذب','يسحب الأعداء لقدام سيفك ويضربهم',10,2],shield:['حجاب','يصد 3 ضربات',20,0]};
 const FK_=Object.keys(FAM),SK={};
 function defSkill(id,fam,name,mult,from,color){SK[id]={id,fam,name,desc:FAM[fam][1]+(mult?` (ضرر ×${+mult.toFixed(1)})`:''),cd:FAM[fam][2],mult,from,color}}
-const LV_SK=[[3,'wave'],[6,'nova'],[10,'dash'],[15,'heal'],[22,'chain'],[30,'buff']];
+const LV_SK=[[2,'wave'],[4,'nova'],[6,'dash'],[9,'heal'],[13,'chain'],[18,'buff']];
 for(const[l,f]of LV_SK)defSkill('lv_'+f,f,FAM[f][0]+' الرونين',FAM[f][3],'لفل '+l,hex(0xbfe4ff));
 defSkill('relic_moon','wave','هلال القمر الأبيض',7,'أثر',hex(0xffffff));
 defSkill('relic_fan','nova','عاصفة المروحة',8,'أثر',hex(0xff9db0));
@@ -659,7 +659,7 @@ function gainSkill(id){if(S.skills.includes(id))return;S.skills.push(id);const i
 // ---- stats
 function stats(){const L=S.level,o={pow:Math.floor(1+(L-1)*2+(L-1)*(L-1)*.35),hp:100+(L-1)*20,spd:0,xp:0,def:0,cd:0};
  for(const r of RELICS)if(S.relics[r.n])for(const k in r.r)if(k!='skill')o[k]+=r.r[k];return o}
-const xpNext=L=>Math.round(25*Math.pow(L,1.5));
+const xpNext=L=>Math.round(14*Math.pow(L,1.32));
 function gainXP(v){S.xp+=Math.round(v*(1+stats().xp));let up=false;
  while(S.xp>=xpNext(S.level)){S.xp-=xpNext(S.level);S.level++;up=true;for(const[l,f]of LV_SK)if(S.level>=l)gainSkill('lv_'+f)}
  if(up){hero.hp=stats().hp;toast('لفل '+S.level+' · قوتك '+stats().pow);burst(hero.x,hero.y+1,hero.z,[1,.85,.4],50,4);save()}}
@@ -922,7 +922,7 @@ function openModal(kind){paused=true;if(document.pointerLockElement)document.exi
    el('strong',n,c);el('span',FL[n-1][0],c);el('small',open?BOSSES[n-1]+' · '+Math.ceil(bossHP(n)/stats().pow).toLocaleString('en')+' ضربة':'مقفول',c)}
   btn('رجوع',closeModal)}
  if(kind=='menu'){el('h2','القائمة');
-  el('h3','السكيلز');if(!S.skills.length)el('p','لسه معندكش سكيلز. أول سكيل بيتفتح في لفل 3.');
+  el('h3','السكيلز');if(!S.skills.length)el('p','لسه معندكش سكيلز. أول سكيل بيتفتح في لفل 2.');
   for(const id of S.skills){const k=SK[id],r=el('div',null,b,'skill'),t=el('div',null,r);el('strong',k.name,t);el('small',k.desc+' · تبريد '+k.cd+' ث · '+k.from,t);
    const q=el('div',null,r,'slots');for(let i=0;i<4;i++)btn(String(i+1),()=>{S.slots=S.slots.map(x=>x==id?null:x);S.slots[i]=id;refreshSlots();save();openModal('menu')},q,S.slots[i]==id?'on':'')}
   el('h3','آثار الأبطال '+Object.keys(S.relics).length+' / '+RELICS.length);
