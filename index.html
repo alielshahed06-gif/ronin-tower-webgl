@@ -96,7 +96,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=31;
+const BUILD=33;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -943,6 +943,7 @@ const HAKI={
  radius:25,        // نصف قطر الهاكي: ثابت ٢٥ متر
  equalDropPct:30,  // اللي في نفس ليفلك: صحته وقوته ينزلوا 30%
  higherDropPct:15, // ← اللي أعلى منك: صحته وقوته ينزلوا 15%. غيّر الرقم ده وبس.
+ execPct:20,       // أي وحش دمه 20% أو أقل بيموت بالهاكي على طول، مهما كان ليفله
  stun:1.4,         // ثواني العدو بيتجمّد فيها
  press:2.4,        // الضغط: ثواني العدو يبقى مضغوط ومثبّت في الأرض (جوه أنيميشن الـ٢.٥ ثانية)
  pressIn:.25,      // ثواني ينزل فيهم على الأرض
@@ -1009,7 +1010,7 @@ function haki(){if(paused||hero.dead||hakiCd>0)return;
  for(const t of[.5,1.0,1.55,2.05])fx.push({k:'spark',dl:t,x,y:gy+1.1,z,t:0,d:.05,c:[1,.9,.5]});
  for(const f of foes){if(f.dying||f.hp<=0)continue;if(Math.hypot(f.x-x,f.z-z)-f.rad>R)continue;
   const fl=foeLv(f),pl=S.level;
-  if(!f.haki&&fl<pl){f.haki=1;slayFoe(f);number(f.x,f.y+2.9*f.scale,f.z,'هاكي','xp');continue}
+  if(!f.haki&&(fl<pl||f.hp<=f.max*HAKI.execPct/100)){f.haki=1;slayFoe(f);number(f.x,f.y+2.9*f.scale,f.z,'هاكي','xp');continue}
   pressFoe(f);   // اللي أخد هاكي قبل كده برضه بيتضغط، بس من غير أي ضرر جديد
   if(f.haki)continue;
   {const pct=fl==pl?HAKI.equalDropPct:HAKI.higherDropPct;
