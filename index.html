@@ -38,6 +38,12 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 [data-slot] b{font-size:10px;opacity:.6}[data-slot] em{font-style:normal;font-size:11px;line-height:1.25}
 [data-slot] s{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(178,58,44,.55);pointer-events:none}
 #touch{display:none}
+#bHaki{position:relative;overflow:hidden;padding:4px 13px;background:linear-gradient(180deg,rgba(150,32,22,.92),rgba(58,9,11,.95));border:1.5px solid var(--gold);border-radius:6px;color:var(--gold);font-weight:800;font-size:12px;line-height:1.2;display:grid;place-content:center;text-align:center;height:62px;width:auto}
+#bHaki b{font-size:9.5px;opacity:.7;font-weight:600;letter-spacing:.06em}
+#bHaki s{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(231,183,90,.34);pointer-events:none}
+#bHaki.ready{box-shadow:0 0 12px rgba(231,183,90,.45),inset 0 0 18px rgba(231,183,90,.16)}
+.touch #bHaki{grid-column:1/-1;height:34px;width:100%;font-size:11px}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:19;background:radial-gradient(circle at 50% 54%,rgba(255,252,235,.95) 0%,rgba(255,214,120,.6) 22%,rgba(190,60,20,.28) 46%,rgba(0,0,0,0) 72%)}
 .touch #touch{display:block}.touch #skills b{display:none}
 #stick{position:absolute;left:max(28px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(20,16,26,.4);border:2px solid rgba(239,230,212,.35);touch-action:none}
 #nub{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:rgba(239,230,212,.75);pointer-events:none}
@@ -74,21 +80,21 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;800&display=swap">
 <div id="app">
 <canvas id="gl"></canvas>
-<div id="labels"></div>
+<div id="labels"></div><div id="flash"></div>
 <div id="hud"><div class="top"><span>لفل <span id="lv">1</span></span><span>قوة <span id="pow">1</span></span></div><div class="meter"><u id="hpb"></u></div><div id="hpv"></div><div class="meter x"><u id="xpb"></u></div><div id="place"></div><div id="hint"></div></div>
 <div id="corner"><span id="build"></span><button id="menuBtn">القائمة</button><span id="fps"></span></div>
 <div id="boss" hidden><div id="bname"></div><div class="meter"><u id="bhp"></u></div><div id="bhits"></div></div>
 <button id="act" hidden></button>
-<div id="skills"><button data-slot="0"><b>1</b><em></em><s></s></button><button data-slot="1"><b>2</b><em></em><s></s></button><button data-slot="2"><b>3</b><em></em><s></s></button><button data-slot="3"><b>4</b><em></em><s></s></button></div>
+<div id="skills"><button data-slot="0"><b>1</b><em></em><s></s></button><button data-slot="1"><b>2</b><em></em><s></s></button><button data-slot="2"><b>3</b><em></em><s></s></button><button data-slot="3"><b>4</b><em></em><s></s></button><button id="bHaki"><b>Q</b>هاكي ملكي<s></s></button></div>
 <div id="touch"><div id="stick"><div id="nub"></div></div><button id="bAtk">ضربة</button><button id="bDodge">تفادي</button></div>
 <div id="toast"></div>
 <div id="modal" hidden><button id="mclose" aria-label="قفل">✕</button><div id="mbody"></div></div>
-<div id="title"><div class="in"><h1>رونين البرج</h1><p>WASD للحركة · الماوس للكاميرا · كليك للضربة · مسافة للتفادي · 1-4 للسكيلز · Shift للمشي · M للقائمة</p><p>اتمرن في الغابة، دوّر على آثار الأبطال، والبرج آخر طريق الفوانيس.</p><button id="start" class="main">ابدأ</button></div></div>
+<div id="title"><div class="in"><h1>رونين البرج</h1><p>WASD للحركة · الماوس للكاميرا · كليك للضربة · مسافة للتفادي · 1-4 للسكيلز · Q للهاكي الملكي · Shift للمشي · M للقائمة</p><p>اتمرن في الغابة، دوّر على آثار الأبطال، والبرج آخر طريق الفوانيس.</p><button id="start" class="main">ابدأ</button></div></div>
 <div id="nogl" hidden>المتصفح ده مش مشغل WebGL2. جرب Chrome محدث.</div>
 </div>
 <script>
 'use strict';
-const BUILD=20;
+const BUILD=21;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -805,7 +811,7 @@ function mkFoe(o){const f=Object.assign({yaw:0,y:0,state:'idle',t:0,cool:1,stun:
  f.max=f.hp;f.hx=f.x;f.hz=f.z;f.rad=({oni:.55,golem:.7,wolf:.75,spirit:.5,spider:.9})[f.kind]*f.scale;
  f.el=document.createElement('div');f.el.className='bar';f.el.innerHTML='<span></span><i><u></u></i>';f.el.firstChild.textContent=f.name;if(!f.boss)$('labels').appendChild(f.el);foes.push(f);return f}
 function clearFoes(){const seen=new Set();for(const f of foes){f.el.remove();if(!seen.has(f.parts)){seen.add(f.parts);for(const p of f.parts)p.m.free()}}foes=[];teles=[];shots=[];fx=[];parts=[];for(const n of nums)n.el.remove();nums=[]}
-const TIERS=[{name:'ذئب الغابة',kind:'wolf',c:[0x6e6a72,0x4a454f],hp:3,xp:12,dmg:9},{name:'روح تائهة',kind:'spirit',c:[0x9fd3cf,0xe9fff9],hp:12,xp:30,dmg:16},{name:'عنكبوت الأرز',kind:'spider',c:[0x6c5b7e,0x9d5c63],hp:45,xp:75,dmg:28},{name:'أوني',kind:'oni',c:[0xc3473b,0x5b3b37],hp:160,xp:190,dmg:48},{name:'حارس الطحلب',kind:'golem',c:[0x7d8b55,0x595f48],hp:520,xp:460,dmg:80}];
+const TIERS=[{name:'ذئب الغابة',kind:'wolf',c:[0x6e6a72,0x4a454f],hp:3,xp:12,dmg:9,lv:1},{name:'روح تائهة',kind:'spirit',c:[0x9fd3cf,0xe9fff9],hp:12,xp:30,dmg:16,lv:3},{name:'عنكبوت الأرز',kind:'spider',c:[0x6c5b7e,0x9d5c63],hp:45,xp:75,dmg:28,lv:5},{name:'أوني',kind:'oni',c:[0xc3473b,0x5b3b37],hp:160,xp:190,dmg:48,lv:8},{name:'حارس الطحلب',kind:'golem',c:[0x7d8b55,0x595f48],hp:520,xp:460,dmg:80,lv:12}];
 function spawnForest(){const R=RNG(9),meshes=TIERS.map((t,i)=>buildCreature(t.kind,hex(t.c[0]),hex(t.c[1]),false,i+3));
  const counts=[16,13,11,9,6],rng=[[18,62],[48,92],[75,118],[100,138],[126,148]];
  TIERS.forEach((t,i)=>{for(let k=0,tries=0;k<counts[i]&&tries<900;tries++){const a=R()*TAU,d=rng[i][0]+R()*(rng[i][1]-rng[i][0]),x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.hypot(x,z+112)<28)continue;
@@ -815,8 +821,52 @@ const COMBOS=[];for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)for(let c=b+1;c<8;c++)
 const bossHP=n=>Math.round(1000*Math.pow(n,1.45));
 function spawnFloor(n){const t=theme(n),R=RNG(n*7),k1=BODIES[(n-1)%5],k2=BODIES[(n+Math.floor(n/5))%5],hp=bossHP(n),xp=Math.round(220*Math.pow(n,1.35));
  const m=buildCreature(k1,t.b,t.a,false,n);
- for(let i=0;i<5;i++){const a=(i-2)*.5;mkFoe({name:FOES[n-1],kind:k1,parts:m,x:Math.sin(a)*19,z:6-Math.cos(a)*9,hp:Math.max(2,Math.round(hp/60)),xp:Math.round(xp/9),dmg:14+n*9,scale:k1=='golem'?1.15:1})}
- mkFoe({name:BOSSES[n-1],kind:k2,parts:buildCreature(k2,hsl(t.h+120,.55,.42),hsl(t.h+200,.45,.25),true,n+100),x:0,z:-23,hp,xp,dmg:38+n*19,boss:true,scale:(k2=='wolf'||k2=='spider'?2.3:2)+n*.012,pat:COMBOS[n-1]})}
+ for(let i=0;i<5;i++){const a=(i-2)*.5;mkFoe({name:FOES[n-1],kind:k1,parts:m,x:Math.sin(a)*19,z:6-Math.cos(a)*9,hp:Math.max(2,Math.round(hp/60)),xp:Math.round(xp/9),dmg:14+n*9,lv:Math.max(1,n*2),scale:k1=='golem'?1.15:1})}
+ mkFoe({name:BOSSES[n-1],kind:k2,parts:buildCreature(k2,hsl(t.h+120,.55,.42),hsl(t.h+200,.45,.25),true,n+100),x:0,z:-23,hp,xp,dmg:38+n*19,lv:n*2+3,boss:true,scale:(k2=='wolf'||k2=='spider'?2.3:2)+n*.012,pat:COMBOS[n-1]})}
+// ================= HAKI: هاكي ملكي (ون بيس) — مفتوح من أول اللعبة، مفيش أي شرط ليفل
+const HAKI={
+ cd:7,             // ثواني الانتظار بين كل مرة
+ radius:15,        // المسافة اللي بيوصلها حواليك
+ equalDropPct:75,  // اللي في نفس ليفلك: قوته تنزل 75%
+ higherDropPct:25, // ← اللي أعلى منك: النسبة اللي تنقص من قوته. غيّر الرقم ده وبس.
+ stun:1.4,         // ثواني العدو بيتجمّد فيها
+ flash:.45,        // مدة وميض الشاشة
+ bolts:16,         // عدد خطوط البرق
+ crackle:.85,      // ثواني البرق وهو بيتوالى
+ life:.55          // عمر خط البرق
+};
+let hakiCd=0,flashT=0;
+const foeLv=f=>f.lv||1;
+function slayFoe(f){if(f.dying||f.hp<=0)return;f.hp=0;f.dying=.001;teles=teles.filter(q=>q.owner!==f);
+ gainXP(f.xp);number(f.x,f.y+2.6*f.scale,f.z,'+'+Math.round(f.xp*(1+stats().xp))+' خبرة','xp');
+ if(f.boss)floorCleared()}
+function boltPts(x0,y0,z0,x1,y1,z1){const n=9,p=[];
+ const dx=x1-x0,dy=y1-y0,dz=z1-z0,L=Math.hypot(dx,dy,dz)||1;
+ let u=vnorm([dy/L,-dx/L,0]);if(Math.hypot(u[0],u[1],u[2])<.25)u=[1,0,0];
+ const v=vnorm(vcross([dx,dy,dz],u));
+ for(let i=0;i<=n;i++){const t=i/n,k=(i&&i<n)?1:0,j1=(Math.random()-.5)*2.6*k,j2=(Math.random()-.5)*2.6*k;
+  p.push([x0+dx*t+u[0]*j1+v[0]*j2,y0+dy*t+u[1]*j1+v[1]*j2,z0+dz*t+u[2]*j1+v[2]*j2])}
+ return p}
+function haki(){if(paused||hero.dead||hakiCd>0)return;
+ hakiCd=HAKI.cd;flashT=HAKI.flash;shake=Math.max(shake,.95);
+ hero.atk={i:8,t:0,yaw:hero.yaw,hit:null,trail:[]};hero.inv=Math.max(hero.inv,.55);
+ const x=hero.x,z=hero.z,gy=hero.y,R=HAKI.radius;
+ fx.push({k:'ring',x,z,r:R,t:0,d:.6,c:[1,.9,.5],a:.85});
+ fx.push({k:'ring',x,z,r:R*.6,t:0,d:.4,c:[1,1,1],a:.4});
+ for(let i=0;i<HAKI.bolts;i++){const a=Math.random()*TAU,near=i%3==0,r0=near?2.4+Math.random()*1.2:3.2+Math.random()*1.6,d=r0+(near?2+Math.random()*2:6+Math.random()*7),gnd=Math.random()<.7;
+  const sx=x+Math.sin(a)*r0,sz=z+Math.cos(a)*r0,ex=x+Math.sin(a)*d,ez=z+Math.cos(a)*d,ey=gnd?world.h(ex,ez)+.12:gy+.4+Math.random()*3.2;
+  fx.push({k:'bolt',dl:(i/HAKI.bolts)*HAKI.crackle*(.35+Math.random()),pts:boltPts(sx,gy+1.1+Math.random()*.6,sz,ex,ey,ez),
+   t:0,d:HAKI.life*(.45+Math.random()*.7),c:[1,.93,.6],w:.05})}
+ burst(x,gy+1.2,z,[1,.92,.55],70,7);burst(x,gy+1.2,z,[1,.5,.18],45,5);
+ for(const f of foes){if(f.dying||f.hp<=0)continue;if(Math.hypot(f.x-x,f.z-z)-f.rad>R)continue;
+  const fl=foeLv(f),pl=S.level;
+  if(fl<pl){slayFoe(f);number(f.x,f.y+2.9*f.scale,f.z,'هاكي','xp')}
+  else{const pct=fl==pl?HAKI.equalDropPct:HAKI.higherDropPct;
+   f.dmg=Math.max(1,Math.round(f.dmg*(1-pct/100)));f.stun=Math.max(f.stun,HAKI.stun);f.state='chase';
+   teles=teles.filter(q=>q.owner!==f);
+   number(f.x,f.y+2.4*f.scale,f.z,'قوة -'+pct+'%','xp');
+   burst(f.x,f.y+1.2*f.scale,f.z,[1,.85,.4],12,2)}}
+ SFX.haki()}
 // ---- damage
 function hitFoe(f,dmg){if(f.dying||f.hp<=0)return;dmg=Math.round(dmg*(hero.buff>0?2:1));f.hp-=dmg;f.flash=.14;hero.combat=4;
  number(f.x,f.y+2*f.scale,f.z,dmg,'dmg');burst(f.x,f.y+1.1*f.scale,f.z,[.75,.05,.08],16,3.5);
@@ -918,7 +968,7 @@ function updateFoes(dt){
   if(s.l<=0)shots.splice(i,1)}}
 // ---- hero update
 function updateHero(dt){const h=hero,st=stats();
- for(let i=0;i<4;i++)cds[i]=Math.max(0,cds[i]-dt);
+ for(let i=0;i<4;i++)cds[i]=Math.max(0,cds[i]-dt);hakiCd=Math.max(0,hakiCd-dt);
  h.dcd-=dt;h.inv-=dt;h.hurt=Math.max(0,h.hurt-dt);h.buff=Math.max(0,h.buff-dt);h.combat-=dt;
  if(h.combat<=0&&!h.dead)h.hp=Math.min(st.hp,h.hp+st.hp*.04*dt);h.hp=Math.min(h.hp,st.hp);
  let tx=0,tz=0;if(!h.dead){[tx,tz]=moveInput()}
@@ -1084,8 +1134,25 @@ function render(dt){resize();updateEnv();updateCam(dt);
   else if(q.sh=='ring'){decal(ringMesh(+(q.in/q.r).toFixed(3)),q.x,q.z,0,q.r,c,a+k*.25)}
   else{decal(RECT,q.x,q.z,q.yaw,[q.w,1,q.len],c,a);decal(RECT,q.x,q.z,q.yaw,[q.w,1,q.len*k],c,a)}}
  gl.enable(gl.DEPTH_TEST);
- for(let i=fx.length-1;i>=0;i--){const e=fx[i];e.t+=dt;const k=e.t/e.d;if(k>=1){fx.splice(i,1);continue}
-  if(e.k=='ring')decal(ringMesh(.82),e.x,e.z,0,e.r*(.2+.8*smooth(k)),e.c,.8*(1-k));else draw(PILLAR,mTRS([e.x,world.h(e.x,e.z),e.z],0,[1-k,1,1-k]),0,[...e.c,1],.75*(1-k),1)}
+ for(let i=fx.length-1;i>=0;i--){const e=fx[i];if(e.dl>0){e.dl-=dt;continue}e.t+=dt;const k=e.t/e.d;if(k>=1){fx.splice(i,1);continue}
+  if(e.k=='ring')decal(ringMesh(.82),e.x,e.z,0,e.r*(.2+.8*smooth(k)),e.c,(e.a||.8)*(1-k));
+  else if(e.k=='bolt'){for(let j=1;j<e.pts.length-1;j++){e.pts[j][0]+=(Math.random()-.5)*.36;e.pts[j][1]+=(Math.random()-.5)*.36;e.pts[j][2]+=(Math.random()-.5)*.36}}
+  else draw(PILLAR,mTRS([e.x,world.h(e.x,e.z),e.z],0,[1-k,1,1-k]),0,[...e.c,1],.75*(1-k),1)}
+ // ---- HAKI lightning: additive billboarded ribbons, one strip per bolt
+ {let bl=0;for(const e of fx)if(e.k=='bolt'&&!(e.dl>0))bl++;
+  if(bl){gl.useProgram(TR.p);gl.uniformMatrix4fv(TR.u.uVP,false,VP);gl.bindVertexArray(dynVAO);gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);
+   for(let pass=0;pass<2;pass++){gl.blendFunc(gl.SRC_ALPHA,pass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);
+    for(const e of fx){if(e.k!='bolt'||e.dl>0)continue;if(vlen(vsub(e.pts[0],cam.eye))<2.2)continue;const kk=1-e.t/e.d,N=e.pts.length-1,tv=[],
+     al=pass?kk:.45*kk,col=pass?[1,1,.94]:[1,.74,.3],ws=pass?1:3.6;
+     for(let i=0;i<=N;i++){const p=e.pts[i],w=e.w*ws*(1-.7*(i/N))*(.4+.6*kk)*(i%2?.45:1);
+      tv.push(p[0]+r[0]*w,p[1]+r[1]*w,p[2]+r[2]*w,col[0],col[1],col[2],al,p[0]-r[0]*w,p[1]-r[1]*w,p[2]-r[2]*w,col[0],col[1],col[2],al)}
+     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tv),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLE_STRIP,0,tv.length/7)}}
+   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}}
+ if(flashT>0){const kk=flashT/HAKI.flash;
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  draw(PILLAR,mTRS([hero.x,hero.y-.3,hero.z],0,[.45+.5*kk,1.6,.45+.5*kk]),0,[1,.86,.45,1],.17*kk,1);
+  draw(ORB,mTRS([hero.x,hero.y+1.05,hero.z],0,[.42+.32*kk,.42+.32*kk,.42+.32*kk]),0,[1,.93,.62,1],.26*kk,1);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
  for(const s of shots)draw(ORB,mTRS([s.x,s.y,s.z],s.yaw,s.mine?[1.35,.09,.38]:[.24,.24,.24]),0,[...s.c,1],.85,1);
  if(hero.shield>0)draw(ORB,mTRS([hero.x,hero.y+1,hero.z],0,[.9,1.2,.9]),0,[.6,.85,1,1],.18,1);
  if(portal)draw(PILLAR,mTRS([portal.x,world.h(portal.x,portal.z),portal.z],time,[2.2,1,2.2]),0,[1,.85,.45,1],.32,1);
@@ -1109,6 +1176,8 @@ function hud(dt){const st=stats();
  $('lv').textContent=S.level;$('pow').textContent=st.pow;$('hpv').textContent=Math.ceil(hero.hp)+' / '+st.hp;
  $('hpb').style.width=hero.hp/st.hp*100+'%';$('xpb').style.width=S.xp/xpNext(S.level)*100+'%';
  for(let i=0;i<4;i++){const k=SK[S.slots[i]];document.querySelectorAll(`[data-slot="${i}"] s`).forEach(e=>e.style.height=(k&&cds[i]>0?cds[i]/k.cd*100:0)+'%')}
+ {const hb=$('bHaki');hb.querySelector('s').style.height=(hakiCd/HAKI.cd*100)+'%';hb.classList.toggle('ready',hakiCd<=0);
+  const fl=$('flash');if(flashT>0){flashT=Math.max(0,flashT-dt);fl.style.opacity=(flashT/HAKI.flash*.9).toFixed(3)}else if(fl.style.opacity!=='0')fl.style.opacity='0'}
  $('place').textContent=world.floor?`الطابق ${world.floor} · ${world.t.name} · ${world.t.season}`:'غابة الأرز';
  let hint='';for(const o of relicObjs){const d=Math.hypot(o.r.x-hero.x,o.r.z-hero.z);if(d<45){hint=d<12?'أثر بطل قريب جداً':d<26?'حاسس بأثر بطل قريب':'همس خافت من أثر بطل';break}}
  $('hint').textContent=hint;
@@ -1154,7 +1223,7 @@ function setTouch(v){touch=v;document.body.classList.toggle('touch',v)}setTouch(
 addEventListener('keydown',e=>{if(e.target.tagName=='TEXTAREA'||e.target.tagName=='INPUT')return;keys[e.code]=true;
  if(e.code=='Space'){e.preventDefault();if(!e.repeat)dodge()}
  if(e.repeat)return;if(e.code=='KeyE')interact();if(e.code=='KeyJ')attack();
- const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(n>=0)useSkill(n);
+ const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(n>=0)useSkill(n);if(e.code=='KeyQ')haki();
  if((e.code=='KeyM'||e.code=='Escape')&&!hero.dead){if(paused&&$('modal').dataset.kind=='menu')closeModal();else if(!paused)openModal('menu')}});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 let drag=null;
@@ -1191,7 +1260,7 @@ function tapOn(el,fn){if(!el)return;el.addEventListener('pointerdown',e=>{e.prev
  function done(){removeEventListener('pointerup',up);removeEventListener('pointercancel',cl)}
  addEventListener('pointerup',up);addEventListener('pointercancel',cl)})}
 const press=(id,fn)=>tapOn($(id),fn);
-press('bAtk',attack);press('bDodge',dodge);
+press('bAtk',attack);press('bDodge',dodge);press('bHaki',haki);
 document.querySelectorAll('[data-slot]').forEach(b=>tapOn(b,()=>useSkill(+b.dataset.slot)));
 $('act').onclick=interact;$('menuBtn').onclick=()=>{if(!paused)openModal('menu')};
 $('start').onclick=()=>{$('title').hidden=true;paused=false;if(touch){try{const p=document.documentElement.requestFullscreen();if(p)p.then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}}};
@@ -1247,7 +1316,8 @@ const SFX={
   dash:()=>{noise(2500,300,.45,.4);tone(900,180,.35,.12,'sawtooth')},heal:()=>[523,659,784].forEach((f,i)=>tone(f,f*1.01,.9,.14,'sine',i*.12)),
   chain:()=>{noise(6000,700,.5,.45,'highpass');tone(1500,70,.4,.16,'square')},buff:()=>{tone(110,330,.9,.22,'sawtooth');tone(165,495,.9,.12,'triangle')},
   rain:()=>{for(let i=0;i<6;i++)noise(4500,900,.2,.22,'bandpass',i*.07)},freeze:()=>[1760,2093,2637].forEach((f,i)=>tone(f,f*.8,.8,.09,'sine',i*.06)),
-  pull:()=>noise(2400,150,.8,.38,'bandpass',0,.45),shield:()=>{tone(440,445,1,.16,'triangle');tone(660,668,1,.1,'sine')}})[k]()}};
+  pull:()=>noise(2400,150,.8,.38,'bandpass',0,.45),shield:()=>{tone(440,445,1,.16,'triangle');tone(660,668,1,.1,'sine')}})[k]()},
+ haki(){tone(74,30,1.2,.62,'sine');tone(148,52,.55,.26,'triangle');noise(1700,90,1,.5,'lowpass',0,.02);tone(49,26,1.5,.42,'sine',.02);for(let i=0;i<7;i++)noise(5600,1900,.18,.13,'highpass',.05+i*.075)}};
 // hook the sounds onto the game events
 {const _hf=hitFoe,_hh=hurtHero,_d=dodge,_u=useSkill,_t=telegraph;
  hitFoe=(f,d)=>{const live=!f.dying&&f.hp>0;_hf(f,d);if(live){SFX.hit();if(f.hp<=0)SFX.kill()}};
