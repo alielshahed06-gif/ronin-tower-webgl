@@ -96,7 +96,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=25;
+const BUILD=26;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -809,7 +809,7 @@ function burst(x,y,z,c,n=14,s=3){for(let i=0;i<n&&parts.length<600;i++)parts.pus
 function number(x,y,z,txt,cls){if(nums.length>30)nums.shift().el.remove();const el=document.createElement('b');el.className='num '+cls;el.textContent=txt;$('labels').appendChild(el);nums.push({x,y,z,t:0,el})}
 let toastT=0;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
 // ---- foes
-function mkFoe(o){const f=Object.assign({yaw:0,y:0,state:'idle',t:0,cool:1,stun:0,flash:0,dying:0,walk:Math.random()*9,pi:0,scale:1,boss:false,respawn:0,haki:0},o);
+function mkFoe(o){const f=Object.assign({yaw:0,y:0,state:'idle',t:0,cool:1,stun:0,press:0,flash:0,dying:0,walk:Math.random()*9,pi:0,scale:1,boss:false,respawn:0,haki:0},o);
  f.max=f.hp;f.dmg0=f.dmg;f.hx=f.x;f.hz=f.z;f.rad=({oni:.55,golem:.7,wolf:.75,spirit:.5,spider:.9})[f.kind]*f.scale;
  f.el=document.createElement('div');f.el.className='bar';f.el.innerHTML='<span></span><b class="lv"></b><i><u></u></i>';f.el.firstChild.textContent=f.name;f.el.children[1].textContent='لفل '+(f.lv||1);if(!f.boss)$('labels').appendChild(f.el);foes.push(f);return f}
 function clearFoes(){for(const e of fx)if(e.m)e.m.free();const seen=new Set();for(const f of foes){f.el.remove();if(!seen.has(f.parts)){seen.add(f.parts);for(const p of f.parts)p.m.free()}}foes=[];teles=[];shots=[];fx=[];parts=[];for(const n of nums)n.el.remove();nums=[]}
@@ -834,6 +834,11 @@ const HAKI={
  equalDropPct:30,  // اللي في نفس ليفلك: صحته وقوته ينزلوا 30%
  higherDropPct:15, // ← اللي أعلى منك: صحته وقوته ينزلوا 15%. غيّر الرقم ده وبس.
  stun:1.4,         // ثواني العدو بيتجمّد فيها
+ press:2.4,        // الضغط: ثواني العدو يبقى مضغوط ومثبّت في الأرض (جوه أنيميشن الـ٢.٥ ثانية)
+ pressIn:.25,      // ثواني ينزل فيهم على الأرض
+ pressOut:.45,     // ثواني يقوم فيهم ويكمّل عادي
+ pressDrop:.34,    // قد إيه بيغرس في الأرض (نسبة من طوله)
+ pressSquash:.30,  // قد إيه بيتفلطح تحت الضغط
  flash:.55,        // مدة وميض الشاشة
  aura:1.8,         // مدة هالة البطل وعمود النور
  bolts:16,         // عدد خطوط البرق (بيزيد مع كبر الدايرة)
@@ -866,6 +871,16 @@ function wallGeo(cx,cz,R,h){const g=new Geo(),N=96,bot=[1,.50,.08],top=[1,.84,.4
   g.vert([x,y+.10,z],[0,0,1],bot);g.vert([x,y+h,z],[0,0,1],top)}
  for(let i=0;i<N;i++){const a=i*2;g.i.push(a,a+2,a+1,a+1,a+2,a+3)}
  return g.mesh()}
+// الضغط: كل اللي جوه الدايرة بيتشد لتحت ويتثبّت في الأرض شوية، وبعد كده يقوم ويكمّل عادي
+function pressFoe(f){f.press=HAKI.press;f.state='chase';f.t=0;f.wa=0;f.sa=0;f.cool=Math.max(f.cool||0,.35);f.kvx=0;f.kvz=0;
+ teles=teles.filter(q=>q.owner!==f);
+ fx.push({k:'cring',x:f.x,z:f.z,r:f.rad*2.3,t:0,d:HAKI.pressIn+.3,c:[1,.86,.42],a:.6});
+ for(let i=0;i<5;i++)parts.push({x:f.x+(Math.random()-.5)*f.rad*2.4,y:f.y+1.1*f.scale+Math.random()*1.3,
+  z:f.z+(Math.random()-.5)*f.rad*2.4,vx:(Math.random()-.5)*.5,vy:-1.1-Math.random()*1.2,vz:(Math.random()-.5)*.5,
+  g:7,l:.35+Math.random()*.3,c:[.95,.86,.55]})}
+// 0 = واقف عادي، 1 = مضغوط للأرض. بيرتفع وينزل بنعومة في الأول والآخر
+function pressK(f){if(!(f.press>0))return 0;const el=HAKI.press-f.press;
+ return el<HAKI.pressIn?smooth(el/HAKI.pressIn):(f.press<HAKI.pressOut?smooth(f.press/HAKI.pressOut):1)}
 function haki(){if(paused||hero.dead||hakiCd>0)return;
  hakiCd=HAKI.cd;flashT=HAKI.flash;auraT=HAKI.aura;shake=Math.max(shake,1.25);
  hero.atk={i:8,t:0,yaw:hero.yaw,hit:null,trail:[]};hero.inv=Math.max(hero.inv,.55);
@@ -882,14 +897,15 @@ function haki(){if(paused||hero.dead||hakiCd>0)return;
    t:0,d:HAKI.life*(.45+Math.random()*.7),c:[1,.93,.6],w:bw})}
  burst(x,gy+1.2,z,[1,.92,.55],70,7);burst(x,gy+1.2,z,[1,.5,.18],45,5);
  for(const t of[.5,1.0,1.55,2.05])fx.push({k:'spark',dl:t,x,y:gy+1.1,z,t:0,d:.05,c:[1,.9,.5]});
- for(const f of foes){if(f.dying||f.hp<=0||f.haki)continue;if(Math.hypot(f.x-x,f.z-z)-f.rad>R)continue;
+ for(const f of foes){if(f.dying||f.hp<=0)continue;if(Math.hypot(f.x-x,f.z-z)-f.rad>R)continue;
   const fl=foeLv(f),pl=S.level;
-  if(fl<pl){f.haki=1;slayFoe(f);number(f.x,f.y+2.9*f.scale,f.z,'هاكي','xp')}
-  else{const pct=fl==pl?HAKI.equalDropPct:HAKI.higherDropPct;
-   f.haki=1;f.dmg=Math.max(1,Math.round(f.dmg*(1-pct/100)));f.stun=Math.max(f.stun,HAKI.stun);f.state='chase';
-   teles=teles.filter(q=>q.owner!==f);
+  if(!f.haki&&fl<pl){f.haki=1;slayFoe(f);number(f.x,f.y+2.9*f.scale,f.z,'هاكي','xp');continue}
+  pressFoe(f);   // اللي أخد هاكي قبل كده برضه بيتضغط، بس من غير أي ضرر جديد
+  if(f.haki)continue;
+  {const pct=fl==pl?HAKI.equalDropPct:HAKI.higherDropPct;
+   f.haki=1;f.dmg=Math.max(1,Math.round(f.dmg*(1-pct/100)));f.state='chase';
    number(f.x,f.y+3.1*f.scale,f.z,'هاكي -'+pct+'%','xp');
-   hitFoe(f,Math.max(1,Math.ceil(f.max*pct/100)));
+   hitFoe(f,Math.max(1,Math.ceil(f.max*pct/100)));f.kvx=0;f.kvz=0;   // مضغوط: مفيش زحلقة
    if(!f.boss)f.el.children[1].innerHTML='لفل '+(f.lv||1)+' <em class="hk">✦</em>'}}
  SFX.haki()}
 // ---- damage
@@ -960,8 +976,9 @@ function updateFoes(dt){
   f.flash=Math.max(0,f.flash-dt);
   if(f.kvx||f.kvz){f.x+=f.kvx*dt;f.z+=f.kvz*dt;const dk=Math.exp(-9*dt);f.kvx*=dk;f.kvz*=dk;
    if(Math.hypot(f.kvx,f.kvz)<.06){f.kvx=0;f.kvz=0}world.push(f,f.rad||.5)}
-  if(f.dying){f.dying+=dt;if(f.dying>1.3){if(!world.floor){f.respawn+=dt;if(f.respawn>25){f.dying=0;f.respawn=0;f.hp=f.max;f.x=f.hx;f.z=f.hz;f.state='idle';f.haki=0;f.dmg=f.dmg0;f.el.children[1].textContent='لفل '+(f.lv||1)}}else{f.el.remove();foes.splice(i,1)}}continue}
+  if(f.dying){f.dying+=dt;if(f.dying>1.3){if(!world.floor){f.respawn+=dt;if(f.respawn>25){f.dying=0;f.respawn=0;f.hp=f.max;f.x=f.hx;f.z=f.hz;f.state='idle';f.haki=0;f.press=0;f.dmg=f.dmg0;f.el.children[1].textContent='لفل '+(f.lv||1)}}else{f.el.remove();foes.splice(i,1)}}continue}
   const dx=hero.x-f.x,dz=hero.z-f.z,d=Math.hypot(dx,dz);
+  if(f.press>0){f.press=Math.max(0,f.press-dt);f.stun=Math.max(0,f.stun-dt);f.wa=0;f.sa=0;f.state='chase';if(f.press>0)continue}
   if(f.stun>0){f.stun-=dt;continue}
   f.cool-=dt;
   f.wa=Math.max(0,(f.wa||0)-dt*5);f.sa=Math.max(0,(f.sa||0)-dt*7);
@@ -1051,8 +1068,10 @@ function updateCam(dt){const t=[hero.x,hero.y+(cam.ty||1.35),hero.z],cp=Math.cos
  if(shake>0){shake-=dt;e[0]+=(Math.random()-.5)*shake*.35;e[1]+=(Math.random()-.5)*shake*.35}cam.eye=e;
  VP=mmul(mpersp(.95,W_/H_,.08,420),mlook(e,t))}
 function drawFoe(f){if(f.dying>1.3)return;if(Math.hypot(f.x-hero.x,f.z-hero.z)>75)return;
- const die=f.dying?smooth(f.dying/1.2):0,st2=f.sa||0,s=f.scale*(1-die*.45),root=mTRS([f.x+Math.sin(f.yaw)*st2*.45,f.y-die*.6,f.z+Math.cos(f.yaw)*st2*.45],f.yaw,s,0,die*1.45);
- const tint=f.flash>0?[1,.2,.15,.6]:f.stun>0?[.6,.9,1,.55]:f.haki?[.5,.42,.62,.26]:null,w=f.walk,wind=f.wa||0,str=f.sa||0,tt=time+f.hx;
+ const die=f.dying?smooth(f.dying/1.2):0,st2=f.sa||0,s=f.scale*(1-die*.45),tt=time+f.hx,pk=pressK(f),sq=HAKI.pressSquash*pk,
+  tr=pk>.98?Math.sin(tt*38)*.010*s:0,
+  root=mTRS([f.x+Math.sin(f.yaw)*st2*.45+tr,f.y-die*.6-HAKI.pressDrop*pk*s,f.z+Math.cos(f.yaw)*st2*.45+tr*1.3],f.yaw,[s*(1+sq*.38),s*(1-sq),s*(1+sq*.38)],0,die*1.45);
+ const tint=f.flash>0?[1,.2,.15,.6]:pk>0?[.95,.76,.32,.20]:f.stun>0?[.6,.9,1,.55]:f.haki?[.5,.42,.62,.26]:null,w=f.walk,wind=f.wa||0,str=f.sa||0;
  for(const p of f.parts){let rx=0,ry=0,rz=0,dy=0;
   switch(p.k){case'leg':rx=Math.sin(w)*.62*p.ph;break;
   case'leg2':rx=.20+.52*Math.max(0,Math.sin(w+1.15+(p.ph>0?0:PI)))*(1-Math.min(1,wind+str)*.65);break;
@@ -1062,6 +1081,7 @@ function drawFoe(f){if(f.dying>1.3)return;if(Math.hypot(f.x-hero.x,f.z-hero.z)>7
   case'body':dy=Math.sin(tt*2)*.022+.05*str;rx=-.12*wind+.28*str;break;case'head':dy=Math.sin(tt*2)*.03;rx=-.34*wind+.44*str+Math.sin(tt)*.05*(1-Math.min(1,wind+str));break;
   case'tail':ry=Math.sin(tt*3)*.45;break;case'float':dy=Math.sin(tt*2.2)*.16;rx=-.45*wind+.08+.30*str;break;
   case'orbit':ry=p.ph+tt*(wind?5:1.5);dy=Math.sin(tt*3+p.ph)*.2;break;case'sleg':rz=Math.max(0,Math.sin(w+(p.ph>0?0:PI)))*.3*(p.p[0]<0?-1:1);break;}
+  if(pk>0&&(p.k=='body'||p.k=='head'||p.k=='jaw'||p.k=='float'||p.k=='arm'||p.k=='armR'))rx+=pk*.22;
   const L=mQ(qeuler(rx,ry,rz),[p.p[0],p.p[1]+dy,p.p[2]]);draw(p.m,mmul(root,L),p.ow||(p.gl?1.1:2.2),tint,1,p.gl?1:0)}}
 // ---- instanced grass: one blade mesh, one draw call, rebuilt around the player
 const GRASS=progN(`in vec3 aP;in float aC;in vec4 iA;in vec4 iB;
@@ -1164,6 +1184,7 @@ function render(dt){resize();updateEnv();updateCam(dt);
   else if(e.k=='gwall'){if(e.m)draw(e.m,ID,0,null,(e.a||.5)*Math.min(1,k*7)*(1-k*k),1)}
   else if(e.k=='spark'){burst(e.x,e.y,e.z,[1,.9,.55],34,6)}
   else if(e.k=='ring')decal(ringMesh(e.k2||.82),e.x,e.z,0,e.r*(.2+.8*smooth(k)),e.c,(e.a||.8)*(1-k));
+  else if(e.k=='cring')decal(ringMesh(.9),e.x,e.z,0,e.r*(1.35-.95*smooth(k)),e.c,(e.a||.6)*(1-k));
   else if(e.k=='bolt'){for(let j=1;j<e.pts.length-1;j++){e.pts[j][0]+=(Math.random()-.5)*.36;e.pts[j][1]+=(Math.random()-.5)*.36;e.pts[j][2]+=(Math.random()-.5)*.36}}
   else draw(PILLAR,mTRS([e.x,world.h(e.x,e.z),e.z],0,[1-k,1,1-k]),0,[...e.c,1],.75*(1-k),1)}
  // ---- HAKI lightning: additive billboarded ribbons, one strip per bolt
