@@ -11,6 +11,7 @@ body{background:var(--ink);color:var(--paper);font:14px var(--f);user-select:non
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;direction:ltr}
 .bar{position:absolute;left:0;top:0;width:84px;text-align:center;font-size:11px;text-shadow:0 1px 0 var(--ink),0 0 3px var(--ink)}
+.bar .lv{display:block;color:#fff;font-weight:800;font-size:10px;line-height:1.15;text-shadow:0 1px 0 var(--ink),0 0 4px var(--ink)}
 .bar i{display:block;height:5px;background:var(--ink);border:1px solid var(--ink);direction:ltr}.bar u{display:block;height:100%;background:var(--red)}
 .num{position:absolute;left:0;top:0;font-size:19px;font-weight:800;text-shadow:0 2px 0 var(--ink);white-space:nowrap}
 .num.dmg{color:#fff}.num.hurt{color:#ff6a5a}.num.xp{color:var(--gold);font-size:14px}
@@ -30,7 +31,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 #muteBtn{font-size:12px}
 .vol{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px}.vol input{accent-color:var(--gold);touch-action:pan-x}
 #boss{position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(460px,42%);text-align:center;pointer-events:none}
-#bname{font:700 22px var(--d);text-shadow:0 2px 0 var(--ink)}#boss .meter{height:12px}#bhp{background:var(--red)}
+#bname{font:700 22px var(--d);color:#fff;text-shadow:0 2px 0 var(--ink)}#boss .meter{height:12px}#bhp{background:var(--red)}
 #bhits{font-size:11px;margin-top:3px;text-shadow:0 1px 0 var(--ink)}
 #act{position:absolute;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--red);border-color:var(--gold);font-weight:600;white-space:pre}
 #skills{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;direction:ltr}
@@ -94,7 +95,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=23;
+const BUILD=24;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -809,7 +810,7 @@ let toastT=0;function toast(s){const e=$('toast');e.textContent=s;e.classList.ad
 // ---- foes
 function mkFoe(o){const f=Object.assign({yaw:0,y:0,state:'idle',t:0,cool:1,stun:0,flash:0,dying:0,walk:Math.random()*9,pi:0,scale:1,boss:false,respawn:0},o);
  f.max=f.hp;f.hx=f.x;f.hz=f.z;f.rad=({oni:.55,golem:.7,wolf:.75,spirit:.5,spider:.9})[f.kind]*f.scale;
- f.el=document.createElement('div');f.el.className='bar';f.el.innerHTML='<span></span><i><u></u></i>';f.el.firstChild.textContent=f.name;if(!f.boss)$('labels').appendChild(f.el);foes.push(f);return f}
+ f.el=document.createElement('div');f.el.className='bar';f.el.innerHTML='<span></span><b class="lv"></b><i><u></u></i>';f.el.firstChild.textContent=f.name;f.el.children[1].textContent='لفل '+(f.lv||1);if(!f.boss)$('labels').appendChild(f.el);foes.push(f);return f}
 function clearFoes(){for(const e of fx)if(e.m)e.m.free();const seen=new Set();for(const f of foes){f.el.remove();if(!seen.has(f.parts)){seen.add(f.parts);for(const p of f.parts)p.m.free()}}foes=[];teles=[];shots=[];fx=[];parts=[];for(const n of nums)n.el.remove();nums=[]}
 const TIERS=[{name:'ذئب الغابة',kind:'wolf',c:[0x6e6a72,0x4a454f],hp:3,xp:12,dmg:9,lv:10},{name:'روح تائهة',kind:'spirit',c:[0x9fd3cf,0xe9fff9],hp:12,xp:30,dmg:16,lv:12},{name:'عنكبوت الأرز',kind:'spider',c:[0x6c5b7e,0x9d5c63],hp:45,xp:75,dmg:28,lv:15},{name:'أوني',kind:'oni',c:[0xc3473b,0x5b3b37],hp:160,xp:190,dmg:48,lv:18},{name:'حارس الطحلب',kind:'golem',c:[0x7d8b55,0x595f48],hp:520,xp:460,dmg:80,lv:22}];
 function spawnForest(){const R=RNG(9),meshes=TIERS.map((t,i)=>buildCreature(t.kind,hex(t.c[0]),hex(t.c[1]),false,i+3));
@@ -884,8 +885,8 @@ function haki(){if(paused||hero.dead||hakiCd>0)return;
   else{const pct=fl==pl?HAKI.equalDropPct:HAKI.higherDropPct;
    f.dmg=Math.max(1,Math.round(f.dmg*(1-pct/100)));f.stun=Math.max(f.stun,HAKI.stun);f.state='chase';
    teles=teles.filter(q=>q.owner!==f);
-   number(f.x,f.y+2.4*f.scale,f.z,'قوة -'+pct+'%','xp');
-   burst(f.x,f.y+1.2*f.scale,f.z,[1,.85,.4],12,2)}}
+   number(f.x,f.y+3.1*f.scale,f.z,'هاكي -'+pct+'%','xp');
+   hitFoe(f,f.max*pct/100)}}
  SFX.haki()}
 // ---- damage
 function hitFoe(f,dmg){if(f.dying||f.hp<=0)return;dmg=Math.round(dmg*(hero.buff>0?2:1));f.hp-=dmg;f.flash=.14;hero.combat=4;
@@ -1206,7 +1207,7 @@ function hud(dt){const st=stats();
  let act=!paused&&!hero.dead&&(!world.floor?Math.hypot(hero.x-world.door.x,hero.z-world.door.z)<5&&'ادخل البرج':portal&&Math.hypot(hero.x-portal.x,hero.z-portal.z)<3.5&&'البوابة');
  $('act').hidden=!act;if(act)$('act').textContent=act+(touch?'':'  [E]');
  const boss=foes.find(f=>f.boss&&!f.dying&&f.state!='idle');$('boss').hidden=!boss;
- if(boss){$('bname').textContent=boss.name;$('bhp').style.width=boss.hp/boss.max*100+'%';$('bhits').textContent=`قوته ${boss.hp.toLocaleString('en')} من ${boss.max.toLocaleString('en')} · باقي ${Math.ceil(boss.hp/(st.pow*(hero.buff>0?2:1))).toLocaleString('en')} ضربة بقوتك`}
+ if(boss){$('bname').textContent=boss.name+' · لفل '+boss.lv;$('bhp').style.width=boss.hp/boss.max*100+'%';$('bhits').textContent=`قوته ${boss.hp.toLocaleString('en')} من ${boss.max.toLocaleString('en')} · باقي ${Math.ceil(boss.hp/(st.pow*(hero.buff>0?2:1))).toLocaleString('en')} ضربة بقوتك`}
  for(const f of foes){if(f.boss)continue;const d=Math.hypot(f.x-hero.x,f.z-hero.z),p=!f.dying&&d<22&&!paused&&project(f.x,f.y+2.25*f.scale,f.z);
   f.el.style.display=p?'block':'none';if(p){f.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`;f.el.lastChild.firstChild.style.width=f.hp/f.max*100+'%'}}
  for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;const p=project(n.x,n.y+n.t,n.z);if(n.t>1.1){n.el.remove();nums.splice(i,1);continue}
