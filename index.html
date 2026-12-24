@@ -11,7 +11,10 @@ body{background:var(--ink);color:var(--paper);font:14px var(--f);user-select:non
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;direction:ltr}
 .bar{position:absolute;left:0;top:0;width:84px;text-align:center;font-size:11px;text-shadow:0 1px 0 var(--ink),0 0 3px var(--ink)}
-.bar .hk{font-style:normal;color:var(--gold);font-weight:800}
+.bar .hk{font-style:normal;color:#ff6a4d;font-weight:800}
+.bar .lv em{font-style:normal;font-weight:800}
+.bar .lv em.up{color:#ff8a70}
+.bar .lv em.dn{color:#a8e08a}
 .bar .lv{display:block;color:#fff;font-weight:800;font-size:10px;line-height:1.15;text-shadow:0 1px 0 var(--ink),0 0 4px var(--ink)}
 .bar i{display:block;height:5px;background:var(--ink);border:1px solid var(--ink);direction:ltr}.bar u{display:block;height:100%;background:var(--red)}
 .num{position:absolute;left:0;top:0;font-size:19px;font-weight:800;text-shadow:0 2px 0 var(--ink);white-space:nowrap}
@@ -40,12 +43,12 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 [data-slot] b{font-size:10px;opacity:.6}[data-slot] em{font-style:normal;font-size:11px;line-height:1.25}
 [data-slot] s{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(178,58,44,.55);pointer-events:none}
 #touch{display:none}
-#bHaki{position:relative;overflow:hidden;padding:4px 13px;background:linear-gradient(180deg,rgba(150,32,22,.92),rgba(58,9,11,.95));border:1.5px solid var(--gold);border-radius:6px;color:var(--gold);font-weight:800;font-size:12px;line-height:1.2;display:grid;place-content:center;text-align:center;height:62px;width:auto}
+#bHaki{position:relative;overflow:hidden;padding:4px 13px;background:linear-gradient(180deg,rgba(150,32,22,.92),rgba(58,9,11,.95));border:1.5px solid #ff5a3a;border-radius:6px;color:#ffc9bb;font-weight:800;font-size:12px;line-height:1.2;display:grid;place-content:center;text-align:center;height:62px;width:auto}
 #bHaki b{font-size:9.5px;opacity:.7;font-weight:600;letter-spacing:.06em}
-#bHaki s{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(231,183,90,.34);pointer-events:none}
-#bHaki.ready{box-shadow:0 0 12px rgba(231,183,90,.45),inset 0 0 18px rgba(231,183,90,.16)}
+#bHaki s{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,74,44,.34);pointer-events:none}
+#bHaki.ready{box-shadow:0 0 14px rgba(255,70,40,.55),inset 0 0 18px rgba(255,70,40,.20)}
 .touch #bHaki{grid-column:1/-1;height:34px;width:100%;font-size:11px}
-#flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:19;background:radial-gradient(circle at 50% 54%,rgba(255,252,235,.95) 0%,rgba(255,214,120,.6) 22%,rgba(190,60,20,.28) 46%,rgba(0,0,0,0) 72%)}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:19;background:radial-gradient(circle at 50% 54%,rgba(255,236,228,.95) 0%,rgba(255,74,48,.62) 22%,rgba(140,12,8,.34) 46%,rgba(0,0,0,0) 72%)}
 .touch #touch{display:block}.touch #skills b{display:none}
 #stick{position:absolute;left:max(28px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(20,16,26,.4);border:2px solid rgba(239,230,212,.35);touch-action:none}
 #nub{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:rgba(239,230,212,.75);pointer-events:none}
@@ -96,7 +99,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=33;
+const BUILD=34;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -977,7 +980,7 @@ function ringGeo(cx,cz,R,th){const g=new Geo(),N=96,W=[1,1,1],ix=[];
  for(let i=0;i<N;i++){const a=i*2;g.i.push(a,a+1,a+2,a+1,a+3,a+2)}
  return g.mesh()}
 // حيطة نور على محيط الدايرة، عشان الدايرة ١٠٠ متر تبان من زاوية اللعب
-function wallGeo(cx,cz,R,h){const g=new Geo(),N=96,bot=[1,.50,.08],top=[1,.84,.42];
+function wallGeo(cx,cz,R,h){const g=new Geo(),N=96,bot=[1,.26,.06],top=[1,.58,.34];
  for(let i=0;i<=N;i++){const a=i/N*TAU,s=Math.sin(a),c=Math.cos(a),x=cx+s*R,z=cz+c*R,y=world.h(x,z);
   g.vert([x,y+.10,z],[0,0,1],bot);g.vert([x,y+h,z],[0,0,1],top)}
  for(let i=0;i<N;i++){const a=i*2;g.i.push(a,a+2,a+1,a+1,a+2,a+3)}
@@ -985,10 +988,10 @@ function wallGeo(cx,cz,R,h){const g=new Geo(),N=96,bot=[1,.50,.08],top=[1,.84,.4
 // الضغط: كل اللي جوه الدايرة بيتشد لتحت ويتثبّت في الأرض شوية، وبعد كده يقوم ويكمّل عادي
 function pressFoe(f){f.press=HAKI.press;f.state='chase';f.t=0;f.wa=0;f.sa=0;f.cool=Math.max(f.cool||0,.35);f.kvx=0;f.kvz=0;
  teles=teles.filter(q=>q.owner!==f);
- fx.push({k:'cring',x:f.x,z:f.z,r:f.rad*2.3,t:0,d:HAKI.pressIn+.3,c:[1,.86,.42],a:.6});
+ fx.push({k:'cring',x:f.x,z:f.z,r:f.rad*2.3,t:0,d:HAKI.pressIn+.3,c:[1,.26,.16],a:.6});
  for(let i=0;i<5;i++)parts.push({x:f.x+(Math.random()-.5)*f.rad*2.4,y:f.y+1.1*f.scale+Math.random()*1.3,
   z:f.z+(Math.random()-.5)*f.rad*2.4,vx:(Math.random()-.5)*.5,vy:-1.1-Math.random()*1.2,vz:(Math.random()-.5)*.5,
-  g:7,l:.35+Math.random()*.3,c:[.95,.86,.55]})}
+  g:7,l:.35+Math.random()*.3,c:[1,.36,.22]})}
 // 0 = واقف عادي، 1 = مضغوط للأرض. بيرتفع وينزل بنعومة في الأول والآخر
 function pressK(f){if(!(f.press>0))return 0;const el=HAKI.press-f.press;
  return el<HAKI.pressIn?smooth(el/HAKI.pressIn):(f.press<HAKI.pressOut?smooth(f.press/HAKI.pressOut):1)}
@@ -996,18 +999,18 @@ function haki(){if(paused||hero.dead||hakiCd>0)return;
  hakiCd=HAKI.cd;flashT=HAKI.flash;auraT=HAKI.aura;shake=Math.max(shake,1.25);
  hero.atk={i:8,t:0,yaw:hero.yaw,hit:null,trail:[]};hero.inv=Math.max(hero.inv,.55);
  const x=hero.x,z=hero.z,gy=hero.y,R=HAKI.radius,th=Math.max(2.2,R*.035);
- fx.push({k:'gring',x,z,r:R,m:ringGeo(x,z,R,th),t:0,d:1.9,c:[1,.9,.5],a:.9});
- fx.push({k:'gring',x,z,r:R*.62,m:ringGeo(x,z,R*.62,th*.8),t:0,d:1.5,c:[1,1,1],a:.5});
- fx.push({k:'gwall',x,z,r:R,m:wallGeo(x,z,R,clamp(R*.10,4,12)),t:0,d:2.4,c:[1,.88,.5],a:.62});
- fx.push({k:'gwall',x,z,r:R*.985,m:wallGeo(x,z,R*.985,clamp(R*.05,2,7)),t:0,d:1.9,c:[1,.95,.7],a:.34});
+ fx.push({k:'gring',x,z,r:R,m:ringGeo(x,z,R,th),t:0,d:1.9,c:[1,.26,.14],a:.92});
+ fx.push({k:'gring',x,z,r:R*.62,m:ringGeo(x,z,R*.62,th*.8),t:0,d:1.5,c:[1,.78,.66],a:.55});
+ fx.push({k:'gwall',x,z,r:R,m:wallGeo(x,z,R,clamp(R*.10,4,12)),t:0,d:2.4,c:[1,.2,.10],a:.66});
+ fx.push({k:'gwall',x,z,r:R*.985,m:wallGeo(x,z,R*.985,clamp(R*.05,2,7)),t:0,d:1.9,c:[1,.45,.28],a:.38});
  const nb=Math.min(40,Math.round(HAKI.bolts*(.7+R/45))),bw=HAKI.boltW*(1+R/70);
  for(let i=0;i<nb;i++){const a=Math.random()*TAU,near=i%3==0,gnd=Math.random()<.7;
   const r0=R*(near?.05:.15+Math.random()*.10),d=r0+R*(near?.22:.35+Math.random()*.35);
   const sx=x+Math.sin(a)*r0,sz=z+Math.cos(a)*r0,ex=x+Math.sin(a)*d,ez=z+Math.cos(a)*d,ey=gnd?world.h(ex,ez)+.12:gy+.4+Math.random()*3.2;
   fx.push({k:'bolt',dl:(i/nb)*HAKI.crackle*(.35+Math.random()),pts:boltPts(sx,gy+1.1+Math.random()*.6,sz,ex,ey,ez),
-   t:0,d:HAKI.life*(.45+Math.random()*.7),c:[1,.93,.6],w:bw})}
- burst(x,gy+1.2,z,[1,.92,.55],70,7);burst(x,gy+1.2,z,[1,.5,.18],45,5);
- for(const t of[.5,1.0,1.55,2.05])fx.push({k:'spark',dl:t,x,y:gy+1.1,z,t:0,d:.05,c:[1,.9,.5]});
+   t:0,d:HAKI.life*(.45+Math.random()*.7),c:[1,.26,.14],w:bw})}
+ burst(x,gy+1.2,z,[1,.34,.18],70,7);burst(x,gy+1.2,z,[1,.10,.04],45,5);
+ for(const t of[.5,1.0,1.55,2.05])fx.push({k:'spark',dl:t,x,y:gy+1.1,z,t:0,d:.05,c:[1,.34,.2]});
  for(const f of foes){if(f.dying||f.hp<=0)continue;if(Math.hypot(f.x-x,f.z-z)-f.rad>R)continue;
   const fl=foeLv(f),pl=S.level;
   if(!f.haki&&(fl<pl||f.hp<=f.max*HAKI.execPct/100)){f.haki=1;slayFoe(f);number(f.x,f.y+2.9*f.scale,f.z,'هاكي','xp');continue}
@@ -1061,7 +1064,14 @@ function useSkill(i){if(paused||hero.dead||cds[i]>0)return;const k=SK[S.slots[i]
  switch(k.fam){
  case'wave':shots.push({x:x+dx,y:hero.y+1.1,z:z+dz,vx:dx*19,vz:dz*19,l:1.4,dmg,mine:1,hit:new Set(),yaw,c});break;
  case'nova':fx.push({k:'ring',x,z,r:6,t:0,d:.6,c});near(6).forEach(f=>hitFoe(f,dmg));break;
- case'dash':{const got=new Set();for(let s=0;s<14;s++){hero.x+=dx*.5;hero.z+=dz*.5;world.push(hero,.35);near(1.6,hero.x,hero.z).forEach(f=>got.add(f));burst(hero.x,hero.y+1,hero.z,c,3,1.2)}hero.inv=Math.max(hero.inv,.5);springReset=true;got.forEach(f=>hitFoe(f,dmg));break}
+ case'dash':{const got=new Set();hero.inv=Math.max(hero.inv,.8);shake=Math.max(shake,.30);
+  fx.push({k:'gring',x,z,r:2.6,m:ringGeo(x,z,2.6,.30),t:0,d:.45,c:[.72,.88,1],a:.85});
+  for(let s=0;s<14;s++){hero.x+=dx*.5;hero.z+=dz*.5;world.push(hero,.35);near(1.6,hero.x,hero.z).forEach(f=>got.add(f));
+   if(s%2===0)fx.push({k:'ghost',x:hero.x,y:hero.y,z:hero.z,yaw:hero.yaw,t:0,d:.40+.012*s,c:[.55,.80,1],a:.42*(1-s/14)});
+   if(s%3===0)burst(hero.x,hero.y+1.1,hero.z,[.72,.9,1],5,2.0)}
+  hero.inv=Math.max(hero.inv,.5);springReset=true;got.forEach(f=>hitFoe(f,dmg));
+  fx.push({k:'gring',x:hero.x,z:hero.z,r:3.4,m:ringGeo(hero.x,hero.z,3.4,.34),t:0,d:.5,c:[.85,.96,1],a:.9});
+  break}
  case'heal':hero.hp=Math.min(stats().hp,hero.hp+stats().hp*.4);burst(x,hero.y+1,z,[.5,1,.55],45,3);break;
  case'chain':live.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).filter(f=>Math.hypot(f.x-x,f.z-z)<16).slice(0,5).forEach(f=>{fx.push({k:'pillar',x:f.x,z:f.z,t:0,d:.5,c});hitFoe(f,dmg)});break;
  case'buff':hero.buff=8;burst(x,hero.y+1,z,[1,.3,.2],45,3);break;
@@ -1381,6 +1391,7 @@ function render(dt){resize();updateEnv();updateCam(dt);
   else if(e.k=='spark'){burst(e.x,e.y,e.z,[1,.9,.55],34,6)}
   else if(e.k=='ring')decal(ringMesh(e.k2||.82),e.x,e.z,0,e.r*(.2+.8*smooth(k)),e.c,(e.a||.8)*(1-k));
   else if(e.k=='cring')decal(ringMesh(.9),e.x,e.z,0,e.r*(1.35-.95*smooth(k)),e.c,(e.a||.6)*(1-k));
+  else if(e.k=='ghost'){draw(heroMesh,mTRS([e.x,e.y,e.z],e.yaw,HS),0,[...e.c,1],(e.a||.45)*(1-k),1,1)}
   else if(e.k=='bolt'){for(let j=1;j<e.pts.length-1;j++){e.pts[j][0]+=(Math.random()-.5)*.36;e.pts[j][1]+=(Math.random()-.5)*.36;e.pts[j][2]+=(Math.random()-.5)*.36}}
   else draw(PILLAR,mTRS([e.x,world.h(e.x,e.z),e.z],0,[1-k,1,1-k]),0,[...e.c,1],.75*(1-k),1)}
  // ---- HAKI gravity lines: thin vertical streaks falling around pinned foes
@@ -1404,15 +1415,15 @@ function render(dt){resize();updateEnv();updateCam(dt);
   if(bl){gl.useProgram(TR.p);gl.uniformMatrix4fv(TR.u.uVP,false,VP);gl.bindVertexArray(dynVAO);gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);
    for(let pass=0;pass<2;pass++){gl.blendFunc(gl.SRC_ALPHA,pass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);
     for(const e of fx){if(e.k!='bolt'||e.dl>0)continue;if(vlen(vsub(e.pts[0],cam.eye))<2.2)continue;const kk=1-e.t/e.d,N=e.pts.length-1,tv=[],
-     al=pass?kk:.45*kk,col=pass?[1,1,.94]:[1,.74,.3],ws=pass?1:3.6;
+     al=pass?kk:.45*kk,col=pass?[1,.42,.26]:[1,.14,.05],ws=pass?1:3.6;
      for(let i=0;i<=N;i++){const p=e.pts[i],w=e.w*ws*(1-.7*(i/N))*(.4+.6*kk)*(i%2?.45:1);
       tv.push(p[0]+r[0]*w,p[1]+r[1]*w,p[2]+r[2]*w,col[0],col[1],col[2],al,p[0]-r[0]*w,p[1]-r[1]*w,p[2]-r[2]*w,col[0],col[1],col[2],al)}
      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tv),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLE_STRIP,0,tv.length/7)}}
    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}}
  if(auraT>0){const kk=auraT/HAKI.aura;
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
-  draw(PILLAR,mTRS([hero.x,hero.y-.3,hero.z],0,[.45+.5*kk,1.6,.45+.5*kk]),0,[1,.86,.45,1],.17*kk,1);
-  draw(ORB,mTRS([hero.x,hero.y+1.05,hero.z],0,[.42+.32*kk,.42+.32*kk,.42+.32*kk]),0,[1,.93,.62,1],.26*kk,1);
+  draw(PILLAR,mTRS([hero.x,hero.y-.3,hero.z],0,[.45+.5*kk,1.6,.45+.5*kk]),0,[1,.24,.13,1],.19*kk,1);
+  draw(ORB,mTRS([hero.x,hero.y+1.05,hero.z],0,[.42+.32*kk,.42+.32*kk,.42+.32*kk]),0,[1,.55,.40,1],.28*kk,1);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
  for(const s of shots)draw(ORB,mTRS([s.x,s.y,s.z],s.yaw,s.mine?[1.35,.09,.38]:[.24,.24,.24]),0,[...s.c,1],.85,1);
  if(hero.shield>0)draw(ORB,mTRS([hero.x,hero.y+1,hero.z],0,[.9,1.2,.9]),0,[.6,.85,1,1],.18,1);
@@ -1445,9 +1456,11 @@ function hud(dt){const st=stats();
  let act=!paused&&!hero.dead&&(!world.floor?Math.hypot(hero.x-world.door.x,hero.z-world.door.z)<5&&'ادخل البرج':portal&&Math.hypot(hero.x-portal.x,hero.z-portal.z)<3.5&&'البوابة');
  $('act').hidden=!act;if(act)$('act').textContent=act+(touch?'':'  [E]');
  const boss=foes.find(f=>f.boss&&!f.dying&&f.state!='idle');$('boss').hidden=!boss;
- if(boss){$('bname').textContent=boss.name+' · لفل '+boss.lv+(boss.haki?' ✦ هاكي':'');$('bhp').style.width=boss.hp/boss.max*100+'%';$('bhits').textContent=`قوته ${boss.hp.toLocaleString('en')} من ${boss.max.toLocaleString('en')} · باقي ${Math.ceil(boss.hp/(st.pow*(hero.buff>0?2:1))).toLocaleString('en')} ضربة بقوتك`}
+ if(boss){$('bname').textContent=boss.name+' · لفل '+boss.lv+(boss.lv>S.level?' ▲':boss.lv<S.level?' ▼':'')+(boss.haki?' ✦ هاكي':'');$('bhp').style.width=boss.hp/boss.max*100+'%';$('bhits').textContent=`قوته ${boss.hp.toLocaleString('en')} من ${boss.max.toLocaleString('en')} · باقي ${Math.ceil(boss.hp/(st.pow*(hero.buff>0?2:1))).toLocaleString('en')} ضربة بقوتك`}
  for(const f of foes){if(f.boss)continue;const d=Math.hypot(f.x-hero.x,f.z-hero.z),p=!f.dying&&d<22&&!paused&&project(f.x,f.y+2.25*f.scale,f.z);
-  f.el.style.display=p?'block':'none';if(p){f.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`;f.el.lastChild.firstChild.style.width=f.hp/f.max*100+'%'}}
+  f.el.style.display=p?'block':'none';if(p){f.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`;f.el.lastChild.firstChild.style.width=f.hp/f.max*100+'%';
+   const cmp=f.lv>S.level?1:f.lv<S.level?-1:0,lab='لفل '+f.lv+(f.haki?' <em class="hk">✦</em>':'')+(cmp>0?' <em class="up">▲</em>':cmp<0?' <em class="dn">▼</em>':'');
+   if(f.el.children[1]._s!==lab){f.el.children[1]._s=lab;f.el.children[1].innerHTML=lab}}}
  for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;const p=project(n.x,n.y+n.t,n.z);if(n.t>1.1){n.el.remove();nums.splice(i,1);continue}
   n.el.style.opacity=p?1-n.t/1.1:0;if(p)n.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`}}
 // ---- modals
