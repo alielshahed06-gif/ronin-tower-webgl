@@ -48,6 +48,17 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 #bHaki s{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,74,44,.34);pointer-events:none}
 #bHaki.ready{box-shadow:0 0 14px rgba(255,70,40,.55),inset 0 0 18px rgba(255,70,40,.20)}
 .touch #bHaki{grid-column:1/-1;height:34px;width:100%;font-size:11px}
+#bEclipse,#bRoots{position:relative;overflow:hidden;padding:4px 13px;border-radius:6px;font-weight:800;font-size:12px;line-height:1.2;display:grid;place-content:center;text-align:center;height:62px;width:auto}
+#bEclipse{background:linear-gradient(180deg,rgba(30,36,50,.94),rgba(7,9,15,.97));border:1.5px solid #a9c8e6;color:#dfeaf6}
+#bRoots{background:linear-gradient(180deg,rgba(44,38,26,.95),rgba(10,10,7,.97));border:1.5px solid #c3d99a;color:#e8f2d6}
+#bEclipse b,#bRoots b{font-size:9.5px;opacity:.7;font-weight:600;letter-spacing:.06em}
+#bEclipse s,#bRoots s{position:absolute;left:0;right:0;bottom:0;height:0;pointer-events:none}
+#bEclipse s{background:rgba(130,175,225,.32)}#bRoots s{background:rgba(160,200,120,.30)}
+#bEclipse.ready{box-shadow:0 0 14px rgba(170,205,255,.45),inset 0 0 18px rgba(150,190,240,.18)}
+#bRoots.ready{box-shadow:0 0 14px rgba(190,225,150,.4),inset 0 0 18px rgba(170,205,130,.16)}
+.touch #skills{grid-template-columns:repeat(6,1fr)}
+.touch [data-slot]{grid-column:span 3}
+.touch #bHaki,.touch #bEclipse,.touch #bRoots{grid-column:span 2;height:34px;width:100%;font-size:10px}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:19;}
 .touch #touch{display:block}.touch #skills b{display:none}
 #stick{position:absolute;left:max(28px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(20,16,26,.4);border:2px solid rgba(239,230,212,.35);touch-action:none}
@@ -92,16 +103,16 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 <div id="corner"><span id="build"></span><button id="menuBtn">القائمة</button><span id="fps"></span></div>
 <div id="boss" hidden><div id="bname"></div><div class="meter"><u id="bhp"></u></div><div id="bhits"></div></div>
 <button id="act" hidden></button>
-<div id="skills"><button data-slot="0"><b>1</b><em></em><s></s></button><button data-slot="1"><b>2</b><em></em><s></s></button><button data-slot="2"><b>3</b><em></em><s></s></button><button data-slot="3"><b>4</b><em></em><s></s></button><button id="bHaki"><b>Q</b>هاكي ملكي<s></s></button></div>
+<div id="skills"><button data-slot="0"><b>1</b><em></em><s></s></button><button data-slot="1"><b>2</b><em></em><s></s></button><button data-slot="2"><b>3</b><em></em><s></s></button><button data-slot="3"><b>4</b><em></em><s></s></button><button id="bHaki"><b>Q</b>هاكي ملكي<s></s></button><button id="bEclipse"><b>R</b>كسوف<s></s></button><button id="bRoots"><b>F</b>جذور<s></s></button></div>
 <div id="touch"><div id="stick"><div id="nub"></div></div><button id="bRun">جري</button><button id="bAtk">ضربة</button><button id="bDodge">تفادي</button></div>
 <div id="toast"></div>
 <div id="modal" hidden><button id="mclose" aria-label="قفل">✕</button><div id="mbody"></div></div>
-<div id="title"><div class="in"><h1>رونين البرج</h1><p>WASD للحركة · الماوس للكاميرا · كليك للضربة · مسافة للتفادي · 1-4 للسكيلز · Q للهاكي الملكي · Shift للمشي · M للقائمة</p><p>اتمرن في الغابة، دوّر على آثار الأبطال، والبرج آخر طريق الفوانيس.</p><button id="start" class="main">ابدأ</button></div></div>
+<div id="title"><div class="in"><h1>رونين البرج</h1><p>WASD للحركة · الماوس للكاميرا · كليك للضربة · مسافة للتفادي · 1-4 للسكيلز · Q للهاكي الملكي · R للكسوف · F للجذور · Shift للمشي · M للقائمة</p><p>اتمرن في الغابة، دوّر على آثار الأبطال، والبرج آخر طريق الفوانيس.</p><button id="start" class="main">ابدأ</button></div></div>
 <div id="nogl" hidden>المتصفح ده مش مشغل WebGL2. جرب Chrome محدث.</div>
 </div>
 <script>
 'use strict';
-const BUILD=44;
+const BUILD=45;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -1079,6 +1090,53 @@ function haki(){if(paused||hero.dead||hakiCd>0)return;
    hitFoe(f,Math.max(1,Math.ceil(f.max*pct/100)));f.kvx=0;f.kvz=0;   // مضغوط: مفيش زحلقة
    if(!f.boss)f.el.children[1].innerHTML='لفل '+(f.lv||1)+' <em class="hk">✦</em>'}}
  SFX.haki()}
+// ================= BUILD 45: كسوف — ظل بيقع تحت الهدف، يقوم، الضوء يولّع وراه، وبعدها هلال بيقطع
+const ECL={cd:18,range:20,r:3.0,mult:8,pool:.8,rise:.45,ignite:.28,cut:.32,settle:.55};
+let eclCd=0;
+function eclipse(){if(paused||hero.dead||eclCd>0)return;
+ let tf=null,bd=1e9;
+ for(const f of foes){if(f.dying||f.hp<=0)continue;const d=Math.hypot(f.x-hero.x,f.z-hero.z);if(d<ECL.range&&d<bd){bd=d;tf=f}}
+ let tx,tz;
+ if(tf){tx=tf.x;tz=tf.z;hero.yaw=Math.atan2(tx-hero.x,tz-hero.z)}
+ else{tx=hero.x+Math.sin(hero.yaw)*7;tz=hero.z+Math.cos(hero.yaw)*7}
+ eclCd=ECL.cd*(1-stats().cd);
+ if(!hero.atk)hero.atk={i:6,t:0,yaw:hero.yaw,hit:null,trail:[],c:[.72,.88,1]};
+ const dmg=stats().pow*ECL.mult,lead=ECL.pool+ECL.rise+ECL.ignite;
+ fx.push({k:'eclipse',x:tx,z:tz,r:ECL.r,t:0,d:lead+ECL.cut+ECL.settle,c:[.72,.9,1],lead,
+  on:()=>{const gy=world.h(tx,tz);
+   shock(tx,tz,ECL.r*1.35,[.8,.9,1],{a:.9,d:.42});
+   fx.push({k:'gflash',x:tx,z:tz,r:ECL.r*1.1,t:0,d:.16,c:[.84,.93,1],a:.8});
+   addScar(tx,tz,ECL.r*.62,[.5,.66,.9]);
+   sparks(tx,gy+1.1,tz,[.92,.97,1],18,5.2);sparks(tx,gy+1.1,tz,[.42,.52,.72],10,3.4);
+   for(let i=0;i<6;i++)puff(tx+(Math.random()-.5)*2.2,gy+.2,tz+(Math.random()-.5)*2.2,(Math.random()-.5)*2.8,(Math.random()-.5)*2.8,dustC(),1.1,.7);
+   shake=Math.max(shake,.45);
+   for(const f of foes){if(f.dying||f.hp<=0)continue;if(Math.hypot(f.x-tx,f.z-tz)-f.rad<ECL.r)hitFoe(f,dmg)}}});
+ SFX.eclipse()}
+// ================= BUILD 45: جذور — الأرض بتتشقق، جذور بتطلع وتلتف على الهدف، وبعدها الجذع بيفرقع لفوق
+const RTS={cd:14,range:14,r:2.6,mult:5.5,crack:.5,burst:.4,trunk:.45,settle:.6};
+let rtsCd=0;
+function roots(){if(paused||hero.dead||rtsCd>0)return;
+ let tf=null,bd=1e9;
+ for(const f of foes){if(f.dying||f.hp<=0)continue;const d=Math.hypot(f.x-hero.x,f.z-hero.z);if(d<RTS.range&&d<bd){bd=d;tf=f}}
+ let tx,tz;
+ if(tf){tx=tf.x;tz=tf.z;hero.yaw=Math.atan2(tx-hero.x,tz-hero.z)}
+ else{tx=hero.x+Math.sin(hero.yaw)*5.5;tz=hero.z+Math.cos(hero.yaw)*5.5}
+ rtsCd=RTS.cd*(1-stats().cd);
+ if(!hero.atk)hero.atk={i:7,t:0,yaw:hero.yaw,hit:null,trail:[],c:[.66,.82,.5]};
+ const dmg=stats().pow*RTS.mult,lead=RTS.crack+RTS.burst;
+ fx.push({k:'roots',x:tx,z:tz,r:RTS.r,t:0,d:lead+RTS.trunk+RTS.settle,c:[.66,.82,.5],lead,
+  on:()=>{const gy=world.h(tx,tz);
+   shock(tx,tz,RTS.r*1.25,[.66,.8,.45],{a:.85,d:.4});
+   addScar(tx,tz,RTS.r*.8,[.42,.32,.2]);
+   sparks(tx,gy+.25,tz,[.42,.33,.2],16,4.2);
+   for(let i=0;i<10;i++)puff(tx+(Math.random()-.5)*3,gy+.15,tz+(Math.random()-.5)*3,(Math.random()-.5)*2.6,(Math.random()-.5)*2.6,dustC(),1.15,.65);
+   for(let i=0;i<18;i++){const a=Math.random()*TAU,q=Math.random()*RTS.r*1.1;
+    emit({x:tx+Math.sin(a)*q,y:gy+2.0+Math.random()*1.1,z:tz+Math.cos(a)*q,vx:Math.sin(a)*.6,vy:.3+Math.random()*.5,vz:Math.cos(a)*.6,g:.8,l:.9+Math.random()*.9,
+     c:Math.random()<.5?[1,.72,.8]:[.55,.72,.34],k:2,sz:.9})}
+   shake=Math.max(shake,.34);
+   for(const f of foes){if(f.dying||f.hp<=0)continue;
+    if(Math.hypot(f.x-tx,f.z-tz)-f.rad<RTS.r){teles=teles.filter(q=>q.owner!==f);f.stun=Math.max(f.stun||0,f.boss?.55:.9);f.state='chase';hitFoe(f,dmg)}}}});
+ SFX.roots()}
 // ---- damage
 function hitFoe(f,dmg){if(f.dying||f.hp<=0)return;dmg=Math.round(dmg*(hero.buff>0?BUFF_MULT:1));f.hp-=dmg;f.flash=.14;hitMark(f);hero.combat=4;
  number(f.x,f.y+2*f.scale,f.z,dmg,'dmg');burst(f.x,f.y+1.1*f.scale,f.z,[.75,.05,.08],9,3.5);
@@ -1243,7 +1301,7 @@ function updateFoes(dt){
   if(s.l<=0){if(!s.mine){const c=ELEM[s.kind||'oni'];sparks(s.x,s.y,s.z,c,6,2.5);fx.push({k:'gflash',x:s.x,z:s.z,r:.9,t:0,d:.16,c,a:.6})}shots.splice(i,1)}}}
 // ---- hero update
 function updateHero(dt){const h=hero,st=stats();
- for(let i=0;i<4;i++)cds[i]=Math.max(0,cds[i]-dt);hakiCd=Math.max(0,hakiCd-dt);
+ for(let i=0;i<4;i++)cds[i]=Math.max(0,cds[i]-dt);hakiCd=Math.max(0,hakiCd-dt);eclCd=Math.max(0,eclCd-dt);rtsCd=Math.max(0,rtsCd-dt);
  h.dcd-=dt;h.inv-=dt;h.hurt=Math.max(0,h.hurt-dt);h.buff=Math.max(0,h.buff-dt);h.combat-=dt;
  if(h.combat<=0&&!h.dead)h.hp=Math.min(st.hp,h.hp+st.hp*.04*dt);h.hp=Math.min(h.hp,st.hp);
  let tx=0,tz=0;if(!h.dead){[tx,tz]=moveInput()}
@@ -1280,6 +1338,16 @@ const ringMesh=k=>rings[k]||(rings[k]=flat((g,V)=>{for(let j=0;j<=48;j++){const 
 const ORB=unit(g=>g.ball(0,0,0,1,1,1,[1,1,1],10,6));
 const CRES=cresGeo();
 const PILLAR=unit(g=>g.cyl(0,0,0,.55,.25,9,10,[1,1,1]));
+const ROOTM=unit(g=>{const bark=hex(0x3a2a20),bark2=hex(0x6a4c33);
+ crTube(g,[[0,0,0,.26],[0,.42,.04,.2],[0,.88,.10,.14],[0,1.22,.20,.08],[0,1.44,.33,.032],[0,1.54,.40,.004]],7,bark,false);
+ crTube(g,[[0,0,0,.27],[0,.26,.03,.23]],7,bark2,false)});
+const TRUNKM=unit(g=>{const bark=hex(0x402e23),bark2=hex(0x5b4230),moss=hex(0x5d6f3f);
+ crTube(g,[[0,0,0,.62],[0,.7,0,.52],[.02,1.5,0,.40],[0,2.25,0,.26],[0,2.6,0,.05]],7,bark,false);
+ for(const[a,h,l]of[[.5,1.0,.85],[2.6,1.6,.7],[4.5,.75,.6]])
+  crTube(g,[[0,h,0,.17],[Math.sin(a)*l*.5,h+.35,Math.cos(a)*l*.5,.10],[Math.sin(a)*l,h+.6,Math.cos(a)*l,.03]],4,bark,false);
+ g.loft([{c:[0,.02,0],rx:.72,rz:.72},{c:[0,.28,0],rx:.66,rz:.66},{c:[0,.55,0],rx:.5,rz:.5}],7,moss);
+ crTube(g,[[.2,.05,.12,.11],[.26,.72,.14,.06]],4,bark2,false)});
+
 const dynVAO=gl.createVertexArray(),dynBuf=gl.createBuffer();
 gl.bindVertexArray(dynVAO);gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,28,12);gl.bindVertexArray(null);
 const ptVAO=gl.createVertexArray(),ptBuf=gl.createBuffer(),PV=new Float32Array(14*(600+240));
@@ -1435,6 +1503,21 @@ function crescentAt(s,p,W,al,thin){const sy=Math.sin(s.yaw),cy=Math.cos(s.yaw),R
   BA.quad(m[i-1],ea(i-1)*.9,m[i],ea(i)*.9,n[i-1],0,n[i],0,c)}
  strip(BA,o,i=>.035*thick(p[0],p[2]),i=>al*.9,INK);
  strip(BG,o,i=>W*.07,i=>al*.55*Math.sin(PI*(i+.5)/(N+1)),c)}
+// كسوف: حلقة كورونا باتجاه الكاميرا (حافتها الداخلية هي اللي بتنوّر) وهلال مقوّس بيرقّ عند الطرفين
+function eclRing(b,x,y,z,r0,r1,col,a,n){const P=(c,s,r)=>[x+(camR[0]*c+camU[0]*s)*r,y+(camR[1]*c+camU[1]*s)*r,z+(camR[2]*c+camU[2]*s)*r];
+ for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+  b.quad(P(c0,s0,r0),a*.95,P(c1,s1,r0),a*.95,P(c0,s0,r1),a*.06,P(c1,s1,r1),a*.06,col)}}
+function eclDisc(b,x,y,z,r,col,a,n){const P=(c,s,rr)=>[x+(camR[0]*c+camU[0]*s)*rr,y+(camR[1]*c+camU[1]*s)*rr,z+(camR[2]*c+camU[2]*s)*rr];
+ for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU;
+  b.tri([x,y,z],a,P(Math.cos(a0),Math.sin(a0),r),a,P(Math.cos(a1),Math.sin(a1),r),a,col)}}
+function eclCres(C,R,rot,al,thin){const N=18,o=[],q=[];
+ for(let i=0;i<=N;i++){const u=i/N*2-1,a=u*1.30+rot,cx=Math.cos(a),cy=Math.sin(a),ri=R*(1-.44*Math.pow(Math.cos(u*PI/2),1.3)*thin),
+   px=camR[0]*cx+camU[0]*cy,py=camR[1]*cx+camU[1]*cy,pz=camR[2]*cx+camU[2]*cy;
+  o.push([C[0]+px*R,C[1]+py*R,C[2]+pz*R]);q.push([C[0]+px*ri,C[1]+py*ri,C[2]+pz*ri])}
+ const ea=i=>al*Math.min(1,.18+Math.min(i,N-i)*.5);
+ for(let i=1;i<=N;i++)BA.quad(o[i-1],ea(i-1),o[i],ea(i),q[i-1],ea(i-1),q[i],ea(i),INK);
+ strip(BG,q,i=>R*.05*Math.sin(PI*(i+.5)/(N+1))+.003,i=>al*.7,WHITE);
+ strip(BG,o,i=>R*.02,i=>al*.28,WHITE)}
 function drawShots(){for(const s of shots){const t=s.tr||(s.tr=[]);if(!paused&&(!t.length||Math.hypot(t[0][0]-s.x,t[0][2]-s.z)>.28)){t.unshift([s.x,s.y,s.z]);if(t.length>7)t.pop()}
   const sy=Math.sin(s.yaw),cy=Math.cos(s.yaw),p=[s.x,s.y,s.z],trail=[p,...t.slice(1)];
   if(s.cres){const kk=1-s.l/1.4,sc=1.05+.45*smooth(kk),W=sc*1.5,fade=1-kk*kk*.55;
@@ -1548,6 +1631,59 @@ function updateFx(dt){grassPush=[0,0,0,0];
   else if(e.k=='ice'){const y=world.h(e.x,e.z),g=ease3(e.t/.1);gl.useProgram(P.p);gl.uniform1f(P.u.uDis,smooth((k-.7)/.3));
     solid(ICE,mTRS([e.x,y-.05,e.z],e.yaw,[e.s,e.s*g,e.s]),2.2,[.6,.86,1,.35],1,0);gl.uniform1f(P.u.uDis,0)}
   else if(e.k=='ghost'){}
+  else if(e.k=='eclipse'){const gy=world.h(e.x,e.z),R=e.r,t=e.t,
+   T1=ECL.pool,T2=T1+ECL.rise,T3=T2+ECL.ignite,T4=T3+ECL.cut,
+   grow=ease3(clamp(t/T1,0,1)),shr=clamp((t-T1)/ECL.rise,0,1),
+   rr=R*(.18+.82*grow)*(1-shr*.82),dr=1.05*(.45+.55*ease3(shr)),dy=gy+lerp(.15,1.52,ease3(shr));
+   // ١) التحذير: بقعة سودا بتفرد على الأرض تحت الهدف، ودخان بيتلمّ عليها
+   if(t<T2){band(BA,e.x,e.z,[[0,.95],[rr*.5,.92],[rr*.84,.55],[rr,0]],INK,24,.05);
+    band(BA,e.x,e.z,[[rr*.9,0],[rr*.99,.2],[rr*1.08,0]],[.42,.56,.78],24,.055);
+    if(t<T1&&Math.random()<dt*20){const a=Math.random()*TAU,q=rr*(.2+Math.random()*.85);
+     emit({x:e.x+Math.sin(a)*q,y:gy+.07,z:e.z+Math.cos(a)*q,vx:-Math.sin(a)*.5,vy:.55+Math.random()*.75,vz:-Math.cos(a)*.5,g:-.32,l:.5+Math.random()*.45,c:[.07,.06,.09],k:3,sz:1.15+Math.random()*.6})}}
+   if(t>=T1){
+    // ٢) الظل بيقوم من الأرض كقرص أسود
+    if(t<T3)eclDisc(BA,e.x,dy,e.z,dr,INK,.97,26);
+    if(Math.random()<dt*16)emit({x:e.x+(Math.random()-.5)*dr*1.6,y:gy+.15,z:e.z+(Math.random()-.5)*dr*1.6,vx:(Math.random()-.5)*.3,vy:.9+Math.random(),vz:(Math.random()-.5)*.3,g:-.5,l:.45+Math.random()*.4,c:[.08,.07,.1],k:3,sz:.9});
+    // ٣) النور بيولّع وراه = كسوف، وبعدها بيتحول هلال بيقطع
+    const lit=ease3(clamp((t-T2)/ECL.ignite,0,1)),cut=clamp((t-T3)/ECL.cut,0,1),fadeS=1-clamp((t-T4)/ECL.settle,0,1);
+    if(t>=T2&&fadeS>0){const cf=(1-cut*.9)*fadeS;
+     eclRing(BG,e.x,dy,e.z,dr*.99,dr*(1.5+.3*lit),WHITE,.55*lit*cf,36);
+     eclRing(BG,e.x,dy,e.z,dr*.96,dr*1.07,WHITE,.72*lit*cf,36);
+     for(let j=0;j<10;j++){const a=j/10*TAU+.4*hsh(j*3.1),r0=dr*1.07,r1=dr*(1.28+.42*hsh(j*7.7)),
+      dx=camR[0]*Math.cos(a)+camU[0]*Math.sin(a),ddy=camR[1]*Math.cos(a)+camU[1]*Math.sin(a),dz=camR[2]*Math.cos(a)+camU[2]*Math.sin(a);
+      strip(BG,[[e.x+dx*r0,dy+ddy*r0,e.z+dz*r0],[e.x+dx*r1,dy+ddy*r1,e.z+dz*r1]],i=>dr*.02*(1-i*.4),i=>.3*lit*cf*(1-i*.5),WHITE)}}
+    if(t>=T3){const al=(1-cut*cut*.5)*fadeS,C=[e.x-camF[0]*.3,gy+lerp(1.42,1.0,ease3(cut)),e.z-camF[2]*.3];
+     eclCres(C,.95,lerp(1.4,-1.25,ease3(cut)),al,1.05)}
+    // ٤) الاستقرار: الظل بيرجع للأرض وبيخفت
+    if(t>=T4)band(BA,e.x,e.z,[[0,.5*fadeS],[R*.32*fadeS,.34*fadeS],[R*.5*fadeS,0]],INK,20,.05)}}
+  else if(e.k=='roots'){const gy=world.h(e.x,e.z),R=e.r,t=e.t,
+   T1=RTS.crack,T2=T1+RTS.burst,T3=T2+RTS.trunk;
+   // ١) التحذير: الأرض بتنتفخ وتتشقق، تراب وحصى بيترفع
+   if(t<T2){const k1=ease3(clamp(t/T1,0,1)),rr=R*(.22+.78*k1);
+    band(BA,e.x,e.z,[[0,.6*k1],[rr*.66,.5*k1],[rr,0]],[.24,.18,.11],24,.05);
+    band(BA,e.x,e.z,[[rr*.86,0],[rr*.96,.4*k1],[rr*1.07,0]],[.5,.62,.32],24,.06);
+    for(let j=0;j<7;j++){const a=j/7*TAU+.35*hsh(j*3.3),L=rr*(.45+.5*hsh(j*7.1));
+     line(BA,[[e.x+Math.sin(a)*rr*.1,e.z+Math.cos(a)*rr*.1],[e.x+Math.sin(a)*L,e.z+Math.cos(a)*L]],.06,[.09,.06,.04],.8*k1,.055)}
+    if(Math.random()<dt*18){const a=Math.random()*TAU,q=rr*Math.random();
+     emit({x:e.x+Math.sin(a)*q,y:gy+.06,z:e.z+Math.cos(a)*q,vx:0,vy:1.1+Math.random()*1.1,vz:0,g:9,l:.4+Math.random()*.3,c:[.34,.26,.17],k:3,sz:.85})}}
+   const rootG=t<T1?0:(t<T3?1:1-clamp((t-T3)/RTS.settle,0,1)),
+     trunkG=t<T2?0:(t<T3?ease3(clamp((t-T2)/RTS.trunk,0,1)):1-clamp((t-T3)/RTS.settle,0,1));
+   // ٢) الجذور بتطلع وبتلتف على الهدف — خشب غامق، سيقان متقوّسة بتنحني لجوّه
+   if(rootG>.01){gl.useProgram(P.p);
+    for(let j=0;j<6;j++){const a=j/6*TAU+.3*hsh(j*5.7),rr=R*(.4+.09*hsh(j*9.1)),
+      g2=rootG*ease3(clamp((t-T1-j*.04)/RTS.burst,0,1));
+     if(g2<=.02)continue;
+     const x=e.x+Math.sin(a)*rr,z=e.z+Math.cos(a)*rr,sc=.9+.3*hsh(j*3);
+     solid(ROOTM,mTRS([x,gy-.1,z],a+PI,[sc,1.5*g2,sc],-.1,0),2.0,null,1,0);
+     if(g2>.35&&Math.random()<dt*6)emit({x,y:gy+.5,z,vx:(e.x-x)*.4,vy:.5,vz:(e.z-z)*.4,g:1.2,l:.4,c:[.26,.19,.13],k:3,sz:.7})}}
+   // ٣) الجذع بيفرقع من نص الدايرة، بلحاء وطحلب وورق بيلفّ حواليه
+   if(trunkG>.01){gl.useProgram(P.p);
+    solid(TRUNKM,mTRS([e.x-camF[0]*.45,gy-.32,e.z-camF[2]*.45],.5+.12*Math.sin(t*3),[1.3,1.22*trunkG,1.3]),2.0,null,1,0);
+    if(t>=T2&&t<T3&&Math.random()<dt*26){const a=Math.random()*TAU,q=R*(.25+Math.random()*.85);
+     emit({x:e.x+Math.sin(a)*q,y:gy+1.2+Math.random()*1.3,z:e.z+Math.cos(a)*q,vx:Math.sin(a)*.7,vy:.8+Math.random(),vz:Math.cos(a)*.7,g:2.2,l:.8+Math.random()*.7,
+      c:Math.random()<.5?[1,.74,.82]:[.56,.72,.34],k:2,sz:.85})}}
+   // ٤) الاستقرار: الجذع بيرجع للأرض، وتراب مقلوب
+   if(t>=T3)band(BA,e.x,e.z,[[0,.46],[R*.36,.3],[R*.58,0]],[.2,.15,.09],20,.05)}
   else if(e.k=='cres')crescentAt({yaw:e.yaw,c},[e.x,e.y,e.z],e.s*1.5,(e.a||.4)*(1-k),.6)}}
 // ---- shells: a halo around the skinned hero (back faces only, so it never covers the silhouette)
 function shell(M,col,w,drag=null){const u=P.u;gl.useProgram(P.p);gl.enable(gl.BLEND);gl.depthMask(false);gl.bindVertexArray(heroMesh.vao);gl.uniformMatrix4fv(u.uM,false,M);gl.uniform1f(u.uSkin,1);gl.uniform1f(u.uOut,0);
@@ -1827,6 +1963,8 @@ function hud(dt){const st=stats();
  $('hpb').style.width=hero.hp/st.hp*100+'%';$('xpb').style.width=S.xp/xpNext(S.level)*100+'%';
  for(let i=0;i<4;i++){const k=SK[S.slots[i]];document.querySelectorAll(`[data-slot="${i}"] s`).forEach(e=>e.style.height=(k&&cds[i]>0?cds[i]/k.cd*100:0)+'%')}
  {const hb=$('bHaki');hb.querySelector('s').style.height=(hakiCd/HAKI.cd*100)+'%';hb.classList.toggle('ready',hakiCd<=0);
+  const eb=$('bEclipse');eb.querySelector('s').style.height=(eclCd/ECL.cd*100)+'%';eb.classList.toggle('ready',eclCd<=0);
+  const rb=$('bRoots');rb.querySelector('s').style.height=(rtsCd/RTS.cd*100)+'%';rb.classList.toggle('ready',rtsCd<=0);
   auraT=Math.max(0,auraT-dt);screenFx(dt)}
  $('place').textContent=world.floor?`الطابق ${world.floor} · ${world.t.name} · ${world.t.season}`:'غابة الأرز';
  let hint='';for(const o of relicObjs){const d=Math.hypot(o.r.x-hero.x,o.r.z-hero.z);if(d<45){hint=d<12?'أثر بطل قريب جداً':d<26?'حاسس بأثر بطل قريب':'همس خافت من أثر بطل';break}}
@@ -1877,7 +2015,7 @@ let touch=matchMedia('(pointer:coarse)').matches;
 function setTouch(v){touch=v;document.body.classList.toggle('touch',v)}setTouch(touch);
 addEventListener('keydown',e=>{if(e.target.tagName=='TEXTAREA'||e.target.tagName=='INPUT')return;keys[e.code]=true;
  if(e.code=='Space'){e.preventDefault();if(!e.repeat)dodge()}
- if(e.repeat)return;if(e.code=='KeyE')interact();if(e.code=='KeyJ')attack();
+ if(e.repeat)return;if(e.code=='KeyE')interact();if(e.code=='KeyJ')attack();if(e.code=='KeyR')eclipse();if(e.code=='KeyF')roots();
  const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(n>=0)useSkill(n);if(e.code=='KeyQ')haki();
  if((e.code=='KeyM'||e.code=='Escape')&&!hero.dead){if(paused&&$('modal').dataset.kind=='menu')closeModal();else if(!paused)openModal('menu')}});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -1926,7 +2064,7 @@ function tapOn(el,fn){if(!el)return;el.addEventListener('pointerdown',e=>{e.prev
  function done(){removeEventListener('pointerup',up);removeEventListener('pointercancel',cl)}
  addEventListener('pointerup',up);addEventListener('pointercancel',cl)})}
 const press=(id,fn)=>tapOn($(id),fn);
-press('bAtk',attack);press('bDodge',dodge);press('bHaki',haki);
+press('bAtk',attack);press('bDodge',dodge);press('bHaki',haki);press('bEclipse',eclipse);press('bRoots',roots);
 // زرار الجري: مداس ومتسابش — بيقفل أول ما ترفع صباعك، زي الاستيك بالظبط
 {const br=$('bRun');if(br){const on=e=>{e.preventDefault();runHeld=true;br.classList.add('on')},off=()=>{runHeld=false;br.classList.remove('on')};
  br.addEventListener('pointerdown',on);for(const t of['pointerup','pointercancel','pointerleave','blur'])br.addEventListener(t,off);
@@ -1987,6 +2125,8 @@ const SFX={
   chain:()=>{noise(6000,700,.5,.45,'highpass');tone(1500,70,.4,.16,'square')},buff:()=>{tone(110,330,.9,.22,'sawtooth');tone(165,495,.9,.12,'triangle')},
   rain:()=>{for(let i=0;i<6;i++)noise(4500,900,.2,.22,'bandpass',i*.07)},freeze:()=>[1760,2093,2637].forEach((f,i)=>tone(f,f*.8,.8,.09,'sine',i*.06)),
   pull:()=>noise(2400,150,.8,.38,'bandpass',0,.45),shield:()=>{tone(440,445,1,.16,'triangle');tone(660,668,1,.1,'sine')}})[k]()},
+ roots(){noise(340,90,.5,.42,'lowpass',0,.06);tone(72,36,.75,.42,'triangle');for(let i=0;i<5;i++)noise(1500,320,.18,.15,'bandpass',i*.05);noise(4200,1300,.75,.13,'highpass',.5,.22)},
+ eclipse(){tone(62,26,1.7,.5,'sine');noise(900,110,1.6,.26,'lowpass',0,.4);for(let i=0;i<4;i++)tone(300+i*190,300+i*190,1.2,.05,'sine',.1+i*.07);noise(6000,1200,.28,.28,'highpass',1.5,.01);tone(1700,80,.4,.2,'square',1.52)},
  haki(){tone(74,30,1.2,.62,'sine');tone(148,52,.55,.26,'triangle');noise(1700,90,1,.5,'lowpass',0,.02);tone(49,26,1.5,.42,'sine',.02);for(let i=0;i<7;i++)noise(5600,1900,.18,.13,'highpass',.05+i*.075)}};
 // hook the sounds onto the game events
 {const _hf=hitFoe,_hh=hurtHero,_d=dodge,_u=useSkill,_t=telegraph;
