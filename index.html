@@ -56,20 +56,18 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 #bEclipse s{background:rgba(130,175,225,.32)}#bRoots s{background:rgba(160,200,120,.30)}
 #bEclipse.ready{box-shadow:0 0 14px rgba(170,205,255,.45),inset 0 0 18px rgba(150,190,240,.18)}
 #bRoots.ready{box-shadow:0 0 14px rgba(190,225,150,.4),inset 0 0 18px rgba(170,205,130,.16)}
-.touch #skills{grid-template-columns:repeat(6,1fr)}
-.touch [data-slot]{grid-column:span 3}
-.touch #bHaki,.touch #bEclipse,.touch #bRoots{grid-column:span 2;height:34px;width:100%;font-size:10px}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:19;}
 .touch #touch{display:block}.touch #skills b{display:none}
 #stick{position:absolute;left:max(28px,env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(20,16,26,.4);border:2px solid rgba(239,230,212,.35);touch-action:none}
 #nub{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:rgba(239,230,212,.75);pointer-events:none}
-#bAtk,#bDodge,#bRun{position:absolute;border-radius:50%;padding:0;font-weight:600}
-#bRun{left:calc(max(28px,env(safe-area-inset-left,0px)) + 140px);bottom:calc(34px + env(safe-area-inset-bottom,0px));width:76px;height:76px;background:rgba(44,96,132,.8);border:2px solid rgba(239,230,212,.35);color:#e9f2fa;font-size:13px;touch-action:none}
-#bRun.on{background:rgba(96,176,226,.95);color:#08202e}
+#bAtk,#bDodge{position:absolute;border-radius:50%;padding:0;font-weight:600}
 #bAtk{right:max(26px,env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));width:96px;height:96px;background:rgba(178,58,44,.85)}
 #bDodge{right:calc(max(26px,env(safe-area-inset-right,0px)) + 110px);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:74px;height:74px}
-.touch #skills{left:auto;transform:none;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(140px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.touch [data-slot]{width:74px;height:48px}.touch #act{bottom:auto;top:58%}
+.touch #skills{left:auto;transform:none;right:calc(max(12px,env(safe-area-inset-right,0px)));bottom:calc(30px + 96px + 12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;gap:5px;width:min(142px,46vw);direction:ltr}
+.touch [data-slot]{grid-column:auto;width:100%;height:clamp(28px,7.2vh,40px);padding:1px 2px;border-radius:6px}
+.touch [data-slot] em{font-size:clamp(8px,2.1vh,10.5px);line-height:1.15}
+.touch #bHaki,.touch #bEclipse,.touch #bRoots{grid-column:auto;height:clamp(26px,6.2vh,34px);width:100%;font-size:clamp(8px,2vh,10px);padding:1px 3px;border-radius:6px}
+.touch #act{bottom:auto;top:58%}
 #toast{position:absolute;left:50%;top:27%;transform:translateX(-50%);background:var(--panel);border:1.5px solid var(--gold);border-radius:6px;padding:7px 16px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;width:max-content;max-width:80%;z-index:25}
 #toast.on{opacity:1}
 #modal,#title{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,7,14,.6);z-index:20;padding:44px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
@@ -104,7 +102,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 <div id="boss" hidden><div id="bname"></div><div class="meter"><u id="bhp"></u></div><div id="bhits"></div></div>
 <button id="act" hidden></button>
 <div id="skills"><button data-slot="0"><b>1</b><em></em><s></s></button><button data-slot="1"><b>2</b><em></em><s></s></button><button data-slot="2"><b>3</b><em></em><s></s></button><button data-slot="3"><b>4</b><em></em><s></s></button><button id="bHaki"><b>Q</b>هاكي ملكي<s></s></button><button id="bEclipse"><b>R</b>كسوف<s></s></button><button id="bRoots"><b>F</b>جذور<s></s></button></div>
-<div id="touch"><div id="stick"><div id="nub"></div></div><button id="bRun">جري</button><button id="bAtk">ضربة</button><button id="bDodge">تفادي</button></div>
+<div id="touch"><div id="stick"><div id="nub"></div></div><button id="bAtk">ضربة</button><button id="bDodge">تفادي</button></div>
 <div id="toast"></div>
 <div id="modal" hidden><button id="mclose" aria-label="قفل">✕</button><div id="mbody"></div></div>
 <div id="title"><div class="in"><h1>رونين البرج</h1><p>WASD للحركة · الماوس للكاميرا · كليك للضربة · مسافة للتفادي · 1-4 للسكيلز · Q للهاكي الملكي · R للكسوف · F للجذور · Shift للمشي · M للقائمة</p><p>اتمرن في الغابة، دوّر على آثار الأبطال، والبرج آخر طريق الفوانيس.</p><button id="start" class="main">ابدأ</button></div></div>
@@ -112,7 +110,7 @@ button.main{background:var(--red);border-color:var(--red)}button.on{border-color
 </div>
 <script>
 'use strict';
-const BUILD=45;
+const BUILD=46;
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,
  smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt)),
  wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -1037,6 +1035,9 @@ function cresGeo(){const g=new Geo(),N=26,o=[],ins=[];
 let scars=[];const SCAR_MAX=24;
 function addScar(x,z,r,c){while(scars.length>=SCAR_MAX){const o=scars.shift();if(o.m)o.m.free()}
  scars.push({x,z,r,t0:time,c:c||[.35,.22,.1]})}
+function skillScar(tag,x,z,r,c){const o=scars.find(s=>s.tag===tag);
+ if(o){o.x=x;o.z=z;o.r=r;o.c=c;o.t0=time;return}
+ addScar(x,z,r,c);const n=scars[scars.length-1];if(n)n.tag=tag}
 function clearScars(){for(const o of scars)if(o.m)o.m.free();scars=[]}
 // صاعقة بتنزل من السما: قائد بينزل في كام فريم، بعدها الرجعة، بعدها الأرض بتولّع وتتحفر
 function skyStrike(x,z,c,s=1,dl=0){
@@ -1106,7 +1107,7 @@ function eclipse(){if(paused||hero.dead||eclCd>0)return;
   on:()=>{const gy=world.h(tx,tz);
    shock(tx,tz,ECL.r*1.35,[.8,.9,1],{a:.9,d:.42});
    fx.push({k:'gflash',x:tx,z:tz,r:ECL.r*1.1,t:0,d:.16,c:[.84,.93,1],a:.8});
-   addScar(tx,tz,ECL.r*.62,[.5,.66,.9]);
+   skillScar('ecl',tx,tz,ECL.r*.62,[.5,.66,.9]);
    sparks(tx,gy+1.1,tz,[.92,.97,1],18,5.2);sparks(tx,gy+1.1,tz,[.42,.52,.72],10,3.4);
    for(let i=0;i<6;i++)puff(tx+(Math.random()-.5)*2.2,gy+.2,tz+(Math.random()-.5)*2.2,(Math.random()-.5)*2.8,(Math.random()-.5)*2.8,dustC(),1.1,.7);
    shake=Math.max(shake,.45);
@@ -1127,7 +1128,7 @@ function roots(){if(paused||hero.dead||rtsCd>0)return;
  fx.push({k:'roots',x:tx,z:tz,r:RTS.r,t:0,d:lead+RTS.trunk+RTS.settle,c:[.66,.82,.5],lead,
   on:()=>{const gy=world.h(tx,tz);
    shock(tx,tz,RTS.r*1.25,[.66,.8,.45],{a:.85,d:.4});
-   addScar(tx,tz,RTS.r*.8,[.42,.32,.2]);
+   skillScar('rts',tx,tz,RTS.r*.8,[.42,.32,.2]);
    sparks(tx,gy+.25,tz,[.42,.33,.2],16,4.2);
    for(let i=0;i<10;i++)puff(tx+(Math.random()-.5)*3,gy+.15,tz+(Math.random()-.5)*3,(Math.random()-.5)*2.6,(Math.random()-.5)*2.6,dustC(),1.15,.65);
    for(let i=0;i<18;i++){const a=Math.random()*TAU,q=Math.random()*RTS.r*1.1;
@@ -1504,20 +1505,30 @@ function crescentAt(s,p,W,al,thin){const sy=Math.sin(s.yaw),cy=Math.cos(s.yaw),R
  strip(BA,o,i=>.035*thick(p[0],p[2]),i=>al*.9,INK);
  strip(BG,o,i=>W*.07,i=>al*.55*Math.sin(PI*(i+.5)/(N+1)),c)}
 // كسوف: حلقة كورونا باتجاه الكاميرا (حافتها الداخلية هي اللي بتنوّر) وهلال مقوّس بيرقّ عند الطرفين
-function eclRing(b,x,y,z,r0,r1,col,a,n){const P=(c,s,r)=>[x+(camR[0]*c+camU[0]*s)*r,y+(camR[1]*c+camU[1]*s)*r,z+(camR[2]*c+camU[2]*s)*r];
+const ECLP=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],ECLD=[[0,0,0],[0,0,0],[0,0,0]];
+const CRES_N=18,CRES_O=[],CRES_Q=[];for(let i=0;i<=CRES_N;i++){CRES_O.push([0,0,0]);CRES_Q.push([0,0,0])}
+function eclRing(b,x,y,z,r0,r1,col,a,n){const A=ECLP[0],B=ECLP[1],C=ECLP[2],D=ECLP[3];
  for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
-  b.quad(P(c0,s0,r0),a*.95,P(c1,s1,r0),a*.95,P(c0,s0,r1),a*.06,P(c1,s1,r1),a*.06,col)}}
-function eclDisc(b,x,y,z,r,col,a,n){const P=(c,s,rr)=>[x+(camR[0]*c+camU[0]*s)*rr,y+(camR[1]*c+camU[1]*s)*rr,z+(camR[2]*c+camU[2]*s)*rr];
- for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU;
-  b.tri([x,y,z],a,P(Math.cos(a0),Math.sin(a0),r),a,P(Math.cos(a1),Math.sin(a1),r),a,col)}}
-function eclCres(C,R,rot,al,thin){const N=18,o=[],q=[];
+  A[0]=x+(camR[0]*c0+camU[0]*s0)*r0;A[1]=y+(camR[1]*c0+camU[1]*s0)*r0;A[2]=z+(camR[2]*c0+camU[2]*s0)*r0;
+  B[0]=x+(camR[0]*c1+camU[0]*s1)*r0;B[1]=y+(camR[1]*c1+camU[1]*s1)*r0;B[2]=z+(camR[2]*c1+camU[2]*s1)*r0;
+  C[0]=x+(camR[0]*c0+camU[0]*s0)*r1;C[1]=y+(camR[1]*c0+camU[1]*s0)*r1;C[2]=z+(camR[2]*c0+camU[2]*s0)*r1;
+  D[0]=x+(camR[0]*c1+camU[0]*s1)*r1;D[1]=y+(camR[1]*c1+camU[1]*s1)*r1;D[2]=z+(camR[2]*c1+camU[2]*s1)*r1;
+  b.quad(A,a*.95,B,a*.95,C,a*.06,D,a*.06,col)}}
+function eclDisc(b,x,y,z,r,col,a,n){const O=ECLD[0],P=ECLD[1],Q=ECLD[2];
+ O[0]=x;O[1]=y;O[2]=z;
+ for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+  P[0]=x+(camR[0]*c0+camU[0]*s0)*r;P[1]=y+(camR[1]*c0+camU[1]*s0)*r;P[2]=z+(camR[2]*c0+camU[2]*s0)*r;
+  Q[0]=x+(camR[0]*c1+camU[0]*s1)*r;Q[1]=y+(camR[1]*c1+camU[1]*s1)*r;Q[2]=z+(camR[2]*c1+camU[2]*s1)*r;
+  b.tri(O,a,P,a,Q,a,col)}}
+function eclCres(C,R,rot,al,thin){const N=CRES_N,o=CRES_O,q=CRES_Q;
  for(let i=0;i<=N;i++){const u=i/N*2-1,a=u*1.30+rot,cx=Math.cos(a),cy=Math.sin(a),ri=R*(1-.44*Math.pow(Math.cos(u*PI/2),1.3)*thin),
-   px=camR[0]*cx+camU[0]*cy,py=camR[1]*cx+camU[1]*cy,pz=camR[2]*cx+camU[2]*cy;
-  o.push([C[0]+px*R,C[1]+py*R,C[2]+pz*R]);q.push([C[0]+px*ri,C[1]+py*ri,C[2]+pz*ri])}
+   px=camR[0]*cx+camU[0]*cy,py=camR[1]*cx+camU[1]*cy,pz=camR[2]*cx+camU[2]*cy,
+   O=o[i],Q=q[i];
+  O[0]=C[0]+px*R;O[1]=C[1]+py*R;O[2]=C[2]+pz*R;
+  Q[0]=C[0]+px*ri;Q[1]=C[1]+py*ri;Q[2]=C[2]+pz*ri}
  const ea=i=>al*Math.min(1,.18+Math.min(i,N-i)*.5);
  for(let i=1;i<=N;i++)BA.quad(o[i-1],ea(i-1),o[i],ea(i),q[i-1],ea(i-1),q[i],ea(i),INK);
- strip(BG,q,i=>R*.05*Math.sin(PI*(i+.5)/(N+1))+.003,i=>al*.7,WHITE);
- strip(BG,o,i=>R*.02,i=>al*.28,WHITE)}
+ strip(BG,q,i=>R*.05*Math.sin(PI*(i+.5)/(N+1))+.003,i=>al*.7,WHITE)}
 function drawShots(){for(const s of shots){const t=s.tr||(s.tr=[]);if(!paused&&(!t.length||Math.hypot(t[0][0]-s.x,t[0][2]-s.z)>.28)){t.unshift([s.x,s.y,s.z]);if(t.length>7)t.pop()}
   const sy=Math.sin(s.yaw),cy=Math.cos(s.yaw),p=[s.x,s.y,s.z],trail=[p,...t.slice(1)];
   if(s.cres){const kk=1-s.l/1.4,sc=1.05+.45*smooth(kk),W=sc*1.5,fade=1-kk*kk*.55;
@@ -1649,7 +1660,7 @@ function updateFx(dt){grassPush=[0,0,0,0];
     if(t>=T2&&fadeS>0){const cf=(1-cut*.9)*fadeS;
      eclRing(BG,e.x,dy,e.z,dr*.99,dr*(1.5+.3*lit),WHITE,.55*lit*cf,36);
      eclRing(BG,e.x,dy,e.z,dr*.96,dr*1.07,WHITE,.72*lit*cf,36);
-     for(let j=0;j<10;j++){const a=j/10*TAU+.4*hsh(j*3.1),r0=dr*1.07,r1=dr*(1.28+.42*hsh(j*7.7)),
+     for(let j=0;j<7;j++){const a=j/7*TAU+.4*hsh(j*3.1),r0=dr*1.07,r1=dr*(1.28+.42*hsh(j*7.7)),
       dx=camR[0]*Math.cos(a)+camU[0]*Math.sin(a),ddy=camR[1]*Math.cos(a)+camU[1]*Math.sin(a),dz=camR[2]*Math.cos(a)+camU[2]*Math.sin(a);
       strip(BG,[[e.x+dx*r0,dy+ddy*r0,e.z+dz*r0],[e.x+dx*r1,dy+ddy*r1,e.z+dz*r1]],i=>dr*.02*(1-i*.4),i=>.3*lit*cf*(1-i*.5),WHITE)}}
     if(t>=T3){const al=(1-cut*cut*.5)*fadeS,C=[e.x-camF[0]*.3,gy+lerp(1.42,1.0,ease3(cut)),e.z-camF[2]*.3];
@@ -1962,10 +1973,11 @@ function hud(dt){const st=stats();
  $('lv').textContent=S.level;$('pow').textContent=st.pow;$('hpv').textContent=Math.ceil(hero.hp)+' / '+st.hp;
  $('hpb').style.width=hero.hp/st.hp*100+'%';$('xpb').style.width=S.xp/xpNext(S.level)*100+'%';
  for(let i=0;i<4;i++){const k=SK[S.slots[i]];document.querySelectorAll(`[data-slot="${i}"] s`).forEach(e=>e.style.height=(k&&cds[i]>0?cds[i]/k.cd*100:0)+'%')}
- {const hb=$('bHaki');hb.querySelector('s').style.height=(hakiCd/HAKI.cd*100)+'%';hb.classList.toggle('ready',hakiCd<=0);
+ auraT=Math.max(0,auraT-dt);screenFx(dt);
+ hudT-=dt;if(hudT<=0){hudT=.07;
+  const hb=$('bHaki');hb.querySelector('s').style.height=(hakiCd/HAKI.cd*100)+'%';hb.classList.toggle('ready',hakiCd<=0);
   const eb=$('bEclipse');eb.querySelector('s').style.height=(eclCd/ECL.cd*100)+'%';eb.classList.toggle('ready',eclCd<=0);
-  const rb=$('bRoots');rb.querySelector('s').style.height=(rtsCd/RTS.cd*100)+'%';rb.classList.toggle('ready',rtsCd<=0);
-  auraT=Math.max(0,auraT-dt);screenFx(dt)}
+  const rb=$('bRoots');rb.querySelector('s').style.height=(rtsCd/RTS.cd*100)+'%';rb.classList.toggle('ready',rtsCd<=0)}
  $('place').textContent=world.floor?`الطابق ${world.floor} · ${world.t.name} · ${world.t.season}`:'غابة الأرز';
  let hint='';for(const o of relicObjs){const d=Math.hypot(o.r.x-hero.x,o.r.z-hero.z);if(d<45){hint=d<12?'أثر بطل قريب جداً':d<26?'حاسس بأثر بطل قريب':'همس خافت من أثر بطل';break}}
  $('hint').textContent=hint;
@@ -2022,7 +2034,7 @@ addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for
 let drag=null;
 // look-drag starts anywhere in the game view that is not a control, so a stray
 // overlay or a missed pointerup can never wedge it: the newest touch always wins
-function isCtl(t){return !!(t&&t.closest&&t.closest('input,textarea,select,#modal,#title,#stick,#nub,#bAtk,#bDodge,#bRun,#bHaki,#skills,[data-slot],#corner,#act'))}
+function isCtl(t){return !!(t&&t.closest&&t.closest('input,textarea,select,#modal,#title,#stick,#nub,#bAtk,#bDodge,#bHaki,#skills,[data-slot],#corner,#act'))}
 document.addEventListener('pointerdown',e=>{if(paused)return;
  if(isCtl(e.target))return;
  cam.vyaw=cam.vpitch=0;const now=performance.now();
@@ -2048,7 +2060,7 @@ addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 addEventListener('blur',()=>{drag=null;cam.vyaw=cam.vpitch=0});document.addEventListener('visibilitychange',()=>{if(document.hidden){drag=null;cam.vyaw=cam.vpitch=0}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!paused)cam.tdist=clamp(cam.tdist+e.deltaY*.0038,2.4,8.5)},{passive:true});
-let runHeld=false;
+let runHeld=false,hudT=0;
 let stickId=null;const sb=$('stick'),nub=$('nub');
 function stickMove(e){const r=sb.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.38),y=(e.clientY-r.top-r.height/2)/(r.height*.38);
  // in forced-landscape the whole UI is rotated 90deg clockwise
@@ -2065,10 +2077,6 @@ function tapOn(el,fn){if(!el)return;el.addEventListener('pointerdown',e=>{e.prev
  addEventListener('pointerup',up);addEventListener('pointercancel',cl)})}
 const press=(id,fn)=>tapOn($(id),fn);
 press('bAtk',attack);press('bDodge',dodge);press('bHaki',haki);press('bEclipse',eclipse);press('bRoots',roots);
-// زرار الجري: مداس ومتسابش — بيقفل أول ما ترفع صباعك، زي الاستيك بالظبط
-{const br=$('bRun');if(br){const on=e=>{e.preventDefault();runHeld=true;br.classList.add('on')},off=()=>{runHeld=false;br.classList.remove('on')};
- br.addEventListener('pointerdown',on);for(const t of['pointerup','pointercancel','pointerleave','blur'])br.addEventListener(t,off);
- addEventListener('blur',off)}}
 document.querySelectorAll('[data-slot]').forEach(b=>tapOn(b,()=>useSkill(+b.dataset.slot)));
 $('act').onclick=interact;$('menuBtn').onclick=()=>{if(!paused)openModal('menu')};
 $('start').onclick=()=>{$('title').hidden=true;paused=false;if(touch){try{const p=document.documentElement.requestFullscreen();if(p)p.then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(_){}}};
